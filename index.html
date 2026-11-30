@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Analizador Diario de Censo PHD — EPS Sanitas</title>
-  <!-- Librería SheetJS para lectura y exportación Excel/CSV 100% local en navegador -->
+  <title>Seguimiento Diario PHD — Mes en Curso (EPS Sanitas)</title>
+  <!-- Librería SheetJS para leer y exportar Excel/CSV 100% local en navegador -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -12,9 +12,10 @@
       --navy-header: #0e2a47;
       --sanitas-blue: #0072ce;
       --sanitas-teal: #009b77;
+      --yellow-header: #fff200;
       --bg-page: #f2f5f9;
       --card-bg: #ffffff;
-      --border: #d8e1eb;
+      --border: #cbd5e1;
       --text-main: #1a2938;
       --text-muted: #5a6d80;
     }
@@ -22,7 +23,6 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     body { margin: 0; background: var(--bg-page); color: var(--text-main); }
 
-    /* ENCABEZADO SUPERIOR OSCURO */
     header {
       background: var(--navy-dark);
       color: #fff;
@@ -78,9 +78,9 @@
     .btn-dark:hover { background: #274b7a; }
     .btn-outline { background: #fff; color: var(--navy-dark); border: 1px solid #cbd5e1; }
     .btn-outline:hover { background: #f1f5f9; }
-    .btn-sm { padding: 4px 9px; font-size: 11.5px; }
+    .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .btn-danger:hover { background: #fecaca; }
 
-    /* PESTAÑAS DE NAVEGACIÓN */
     .tabs-bar {
       background: #fff;
       padding: 0 24px;
@@ -105,69 +105,110 @@
       background: #f8fbff;
     }
 
-    .container { max-width: 1520px; margin: 18px auto; padding: 0 20px; }
+    .container { max-width: 1560px; margin: 18px auto; padding: 0 20px; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* PANEL SUPERIOR DE REGLAS Y KPIs */
-    .top-summary-box {
+    /* PANEL DE CARGA DIARIA DEL MES EN CURSO */
+    .upload-card {
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 16px 20px;
       margin-bottom: 18px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.03);
     }
-    .rules-row {
+    .upload-controls {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding-bottom: 12px;
+      justify-content: space-between;
+      gap: 14px;
       margin-bottom: 14px;
-      border-bottom: 1px solid #edf2f7;
     }
-    .badge-rule {
-      background: #e6f7f2;
-      color: #007a5e;
-      border: 1px solid #a7f3d0;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 11.5px;
-      font-weight: 700;
+    .month-badge {
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      text-transform: uppercase;
     }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-    }
-    .kpi-card {
-      border-radius: 10px;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
+    .date-picker-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       background: #f8fafc;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 600;
     }
-    .kpi-card.k-teal { background: #eefbf7; border-color: #a7f3d0; }
-    .kpi-card.k-blue { background: #eff6ff; border-color: #bfdbfe; }
-    .kpi-card.k-amber { background: #fffbeb; border-color: #fde68a; }
-    .kpi-card.k-rose { background: #fff1f2; border-color: #fecdd3; }
-    .kpi-card.k-purple { background: #f5f3ff; border-color: #ddd6fe; }
+    input[type="date"], select, input[type="text"] {
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--text-main);
+    }
 
-    .kpi-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
-    .kpi-num { font-size: 24px; font-weight: 800; margin: 4px 0 2px; color: var(--navy-dark); }
-    .kpi-desc { font-size: 11px; color: var(--text-muted); }
+    .drop-area {
+      border: 2px dashed #7dd3fc;
+      background: #f0f9ff;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .drop-area.dragover { background: #e0f2fe; border-color: var(--sanitas-blue); }
+    .drop-area h3 { margin: 0 0 4px; font-size: 15px; color: var(--navy-dark); }
+    .drop-area p { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
 
-    /* BARRA DE FILTROS EN CASCADA (REGIONAL -> CIUDAD -> IPS) */
-    .filter-panel {
+    .loaded-days-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12px;
+    }
+    .day-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      padding: 3px 9px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+    .day-chip button {
+      background: transparent;
+      color: #0369a1;
+      padding: 0 2px;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .day-chip button:hover { color: #b91c1c; }
+
+    /* FILTROS */
+    .filter-bar {
       background: #fff;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 18px;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 12px;
       align-items: end;
     }
@@ -179,172 +220,100 @@
       color: var(--text-muted);
       margin-bottom: 4px;
     }
-    select, input[type="text"] {
+
+    /* TABLA MATRIZ DIARIA ESTILO REPORTE (ENCABEZADO AMARILLO Y TOTAL REGIONAL) */
+    .matrix-card {
+      background: #fff;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .matrix-scroll { overflow-x: auto; }
+    table.daily-matrix {
       width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
+      border-collapse: collapse;
       font-size: 12.5px;
-      background: #fff;
-      color: var(--text-main);
     }
-
-    /* ZONA DE CARGA DIARIA DE ARCHIVO PHD */
-    .upload-section {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 18px;
-    }
-    .drop-area {
-      border: 2px dashed #7dd3fc;
-      background: #f0f9ff;
-      border-radius: 10px;
-      padding: 24px;
-      text-align: center;
-      transition: 0.2s;
-      cursor: pointer;
-    }
-    .drop-area.dragover { background: #e0f2fe; border-color: var(--sanitas-blue); }
-    .drop-area h3 { margin: 0 0 6px; font-size: 16px; color: var(--navy-dark); }
-    .drop-area p { margin: 0 0 12px; font-size: 12.5px; color: var(--text-muted); }
-
-    /* TARJETAS DE IPS DOMICILIARIAS (ESTILO ANALIZADOR DIARIO) */
-    .ips-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
-      gap: 14px;
-    }
-    .ips-card {
-      background: #fff;
-      border: 1px solid #99f6e4;
-      border-left: 4px solid var(--sanitas-teal);
-      border-radius: 10px;
-      padding: 13px 15px;
-      cursor: pointer;
-      transition: 0.15s ease;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-    }
-    .ips-card:hover { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(0,0,0,0.07); }
-    .ips-card.selected { border-color: var(--sanitas-blue); background: #f0f9ff; }
-    .ips-top-tags {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-    .tag-city {
-      background: #f1f5f9;
-      color: #334155;
-      font-size: 10px;
+    table.daily-matrix th {
+      background: var(--yellow-header);
+      color: #000000;
       font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 4px;
-      text-transform: uppercase;
-    }
-    .tag-reg {
-      background: #e0f2fe;
-      color: #0369a1;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 4px;
-      text-transform: uppercase;
-    }
-    .ips-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--navy-dark);
-      margin-bottom: 4px;
-      line-height: 1.3;
-    }
-    .ips-nit { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
-    .ips-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 8px;
-      border-top: 1px solid #f1f5f9;
+      text-align: center;
+      padding: 10px 10px;
+      border: 1px solid #94a3b8;
+      white-space: nowrap;
       font-size: 12px;
     }
-    .pill-stat {
-      padding: 2px 7px;
-      border-radius: 5px;
-      font-size: 11px;
-      font-weight: 700;
+    table.daily-matrix th.col-left {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--yellow-header);
     }
-    .st-act { background: #dcfce7; color: #166534; }
-    .st-egr { background: #e0e7ff; color: #3730a3; }
-    .st-est { background: #fef3c7; color: #92400e; }
+    table.daily-matrix th.col-city {
+      text-align: left;
+    }
+    table.daily-matrix td {
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      text-align: center;
+      color: #0f172a;
+    }
+    table.daily-matrix td.col-ips {
+      text-align: left;
+      font-weight: 700;
+      background: #fff;
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      white-space: nowrap;
+    }
+    table.daily-matrix td.col-city {
+      text-align: left;
+      color: #334155;
+      white-space: nowrap;
+    }
+    table.daily-matrix tr:hover td {
+      background: #f8fafc;
+    }
+    table.daily-matrix td.col-total-row {
+      font-weight: 800;
+      background: #f1f5f9;
+    }
+    table.daily-matrix tr.total-footer td {
+      background: #e2e8f0;
+      font-weight: 900;
+      color: #000;
+      border-top: 2px solid #475569;
+      font-size: 13px;
+    }
+    .zero-val { color: #94a3b8; }
+    .pos-val { font-weight: 700; color: #0f172a; }
 
-    /* TABLAS RESUMEN POR REGIONAL Y CIUDAD */
-    .card-table {
+    /* TABLA DETALLE DE PACIENTES DEL DÍA SELECCIONADO */
+    .detail-card {
       background: #fff;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       overflow: hidden;
-      margin-bottom: 18px;
     }
-    .card-table-header {
-      padding: 13px 16px;
-      background: #f8fafc;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    table.detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
     }
-    .card-table-header h3 { margin: 0; font-size: 14.5px; color: var(--navy-dark); }
-    .table-scroll { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th {
+    table.detail-table th {
       background: var(--navy-header);
       color: #fff;
+      padding: 10px;
       text-align: left;
-      padding: 10px 11px;
-      font-weight: 700;
       white-space: nowrap;
-      font-size: 11px;
-      text-transform: uppercase;
     }
-    td {
-      padding: 9px 11px;
-      border-bottom: 1px solid #edf2f7;
-      vertical-align: top;
-    }
-    tr:hover { background: #f8fafc; }
-
-    .badge-sit {
-      padding: 2px 8px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 11px;
-      display: inline-block;
-    }
-    .sit-activo { background: #dcfce7; color: #15803d; }
-    .sit-egreso { background: #dbeafe; color: #1d4ed8; }
-    .sit-otro { background: #f1f5f9; color: #475569; }
-
-    .badge-opo {
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-weight: 700;
-      font-size: 10.5px;
-    }
-    .opo-si { background: #d1fae5; color: #065f46; }
-    .opo-no { background: #fee2e2; color: #991b1b; }
-    .opo-na { background: #f1f5f9; color: #475569; }
-
-    .med-chip {
-      display: inline-block;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e40af;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 11px;
-      margin-bottom: 2px;
+    table.detail-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
     }
   </style>
 </head>
@@ -352,79 +321,61 @@
 
 <header>
   <div class="brand">
-    <div class="brand-icon">+</div>
+    <div class="brand-icon">PHD</div>
     <div>
-      <h1>Analizador Diario de Censo PHD — EPS Sanitas</h1>
-      <p>Programa de Hospitalización Domiciliaria · Consolidado por Regional, Ciudad e IPS Domiciliaria</p>
+      <h1>Seguimiento Diario PHD — Mes en Curso</h1>
+      <p>Acumulado Diario por IPS de Origen (Institución Remitente) y Ciudad · Sin Variabilidad</p>
     </div>
   </div>
   <div class="header-actions">
-    <span class="pill-local">● 100% Local · Cero Exposición</span>
-    <button class="btn-dark" onclick="descargarPlantillaPHD()">⬇ Plantilla Excel PHD</button>
-    <button class="btn-outline" onclick="cargarDemoPHD()">Cargar Censo Demo PHD</button>
-    <button class="btn-teal" onclick="exportarExcelPHD()">Exportar Excel PHD (4 Hojas)</button>
-    <button class="btn-outline" onclick="limpiarDatos()">Limpiar</button>
+    <span class="pill-local">● Guardado Automático Local</span>
+    <button class="btn-outline" onclick="cargarDemoMesCurso()">Cargar Demo Mes en Curso</button>
+    <button class="btn-teal" onclick="exportarMatrizExcel()">Exportar Matriz Mensual (.xlsx)</button>
+    <button class="btn-danger" onclick="reiniciarMes()">Reiniciar Mes</button>
   </div>
 </header>
 
-<!-- NAVEGACIÓN DE PESTAÑAS -->
 <nav class="tabs-bar">
-  <button class="tab-btn active" onclick="cambiarTab('panel-ips', this)">1. Carga Diaria y Tarjetas por IPS Domiciliaria</button>
-  <button class="tab-btn" onclick="cambiarTab('panel-regional', this)">2. Consolidado por Regional</button>
-  <button class="tab-btn" onclick="cambiarTab('panel-ciudad', this)">3. Consolidado por Ciudad</button>
-  <button class="tab-btn" onclick="cambiarTab('panel-detalle', this)">4. Sábana Detallada de Pacientes PHD (<span id="tab-count">0</span>)</button>
+  <button class="tab-btn active" onclick="cambiarTab('panel-matriz', this)">1. Matriz Diaria Acumulada (Mes en Curso)</button>
+  <button class="tab-btn" onclick="cambiarTab('panel-pacientes', this)">2. Listado de Pacientes Cargados (<span id="count-pac">0</span>)</button>
 </nav>
 
 <div class="container">
 
-  <!-- PANEL KPI Y REGLAS ACTIVAS -->
-  <div class="top-summary-box">
-    <div class="rules-row">
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-        <span class="badge-rule">ESTRUCTURA PHD ACTIVA</span>
-        <span style="font-size:12px; color:var(--text-muted);" id="archivo-info">Sin archivo cargado. Sube tu reporte diario PHD (.xlsx, .xls o .csv).</span>
+  <!-- BLOQUE SUPERIOR DE CARGA DIARIA -->
+  <div class="upload-card">
+    <div class="upload-controls">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+        <span class="month-badge" id="lbl-mes-curso">MES EN CURSO: NOVIEMBRE 2026</span>
+        <span style="font-size:12.5px; color:var(--text-muted);">
+          Solo admite archivos correspondientes al mes vigente. Cada archivo suma su columna diaria al acumulado.
+        </span>
       </div>
-      <div style="font-size:12px; font-weight:600; color:var(--navy-dark);">
-        Corte Larga Estancia PHD: &ge; <input type="number" id="umbral-dias" value="10" min="1" max="120" onchange="actualizarVista()" style="width:52px; padding:3px 6px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700; text-align:center;"> días
+
+      <div class="date-picker-group">
+        <label for="fecha-corte-dia">Fecha del archivo a subir:</label>
+        <input type="date" id="fecha-corte-dia" />
       </div>
     </div>
 
-    <div class="kpi-grid">
-      <div class="kpi-card k-blue">
-        <div class="kpi-title">Total Registros PHD</div>
-        <div class="kpi-num" id="kpi-total">0</div>
-        <div class="kpi-desc" id="kpi-sub-ips">0 IPS Domiciliarias · 0 Ciudades</div>
-      </div>
-      <div class="kpi-card k-teal">
-        <div class="kpi-title">Pacientes Activos PHD</div>
-        <div class="kpi-num" style="color:#007a5e;" id="kpi-activos">0</div>
-        <div class="kpi-desc">En atención domiciliaria vigente</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-title">Egresos PHD</div>
-        <div class="kpi-num" style="color:#1d4ed8;" id="kpi-egresos">0</div>
-        <div class="kpi-desc">Con fecha/estado de egreso</div>
-      </div>
-      <div class="kpi-card k-amber">
-        <div class="kpi-title">Estancia Prolongada</div>
-        <div class="kpi-num" style="color:#b45309;" id="kpi-larga">0</div>
-        <div class="kpi-desc" id="kpi-prom-dias">Promedio: 0.0 días</div>
-      </div>
-      <div class="kpi-card k-purple">
-        <div class="kpi-title">Con Terapia Medicamentosa</div>
-        <div class="kpi-num" style="color:#6d28d9;" id="kpi-meds">0</div>
-        <div class="kpi-desc" id="kpi-dosis-tot">0 dosis/día acumuladas</div>
-      </div>
-      <div class="kpi-card k-rose">
-        <div class="kpi-title">Captación Oportuna</div>
-        <div class="kpi-num" style="color:#be123c;" id="kpi-oportunidad">0%</div>
-        <div class="kpi-desc" id="kpi-opo-detalle">0 oportunos / 0 evaluados</div>
+    <div class="drop-area" id="drop-zone" onclick="document.getElementById('file-phd-diario').click()">
+      <h3>Subir Archivo Diario PHD (Excel .xlsx, .xls o .csv)</h3>
+      <p>Selecciona el archivo de hoy (o arrástralo aquí). Se extraerá el conteo por <strong>IPS de Origen (Institución Remitente)</strong> y <strong>Ciudad / Sede</strong>.<br>
+      <small>Si el archivo tiene la fecha en el nombre (ej. <code>PHD_28_11_2026.xlsx</code>) o en <code>FECHA INGRESO</code>, la detecta automáticamente o usa la fecha seleccionada arriba.</small></p>
+      <button type="button" class="btn-blue">Seleccionar Archivo Excel del Día</button>
+      <input type="file" id="file-phd-diario" accept=".xlsx,.xls,.csv" multiple style="display:none" onchange="procesarArchivosDiarios(this.files)">
+    </div>
+
+    <div class="loaded-days-bar">
+      <strong style="color:var(--navy-dark);">Días cargados en el mes:</strong>
+      <div id="lista-dias-cargados" style="display:flex; flex-wrap:wrap; gap:6px;">
+        <span style="color:#64748b;">Ningún día cargado aún.</span>
       </div>
     </div>
   </div>
 
-  <!-- BARRA DE FILTROS JERÁRQUICOS COMPARTIDA -->
-  <div class="filter-panel">
+  <!-- FILTROS POR REGIONAL, CIUDAD E IPS -->
+  <div class="filter-bar">
     <div class="fg">
       <label>1. Regional</label>
       <select id="f-regional" onchange="onRegionalChange()">
@@ -432,147 +383,76 @@
       </select>
     </div>
     <div class="fg">
-      <label>2. Ciudad</label>
-      <select id="f-ciudad" onchange="onCiudadChange()">
+      <label>2. Ciudad / Sede</label>
+      <select id="f-ciudad" onchange="renderTodo()">
         <option value="">Todas las Ciudades</option>
       </select>
     </div>
     <div class="fg">
-      <label>3. IPS Domiciliaria</label>
-      <select id="f-ips" onchange="actualizarVista()">
-        <option value="">Todas las IPS Domiciliarias</option>
+      <label>3. Filtrar por Día Específico (Pestaña 2)</label>
+      <select id="f-dia" onchange="renderTablaPacientes()">
+        <option value="">Todos los días del mes</option>
       </select>
     </div>
     <div class="fg">
-      <label>4. Situación / Estado</label>
-      <select id="f-situacion" onchange="actualizarVista()">
-        <option value="">Todas las Situaciones</option>
-      </select>
-    </div>
-    <div class="fg">
-      <label>5. Origen Hospitalización</label>
-      <select id="f-origen" onchange="actualizarVista()">
-        <option value="">Todos los Orígenes</option>
-      </select>
-    </div>
-    <div class="fg">
-      <label>Buscar Paciente / ID / CIE-10 / Med.</label>
-      <input type="text" id="f-buscar" placeholder="Cédula, nombre, antibiótico, IPS origen..." oninput="actualizarVista()">
+      <label>Buscar IPS de Origen o Ciudad</label>
+      <input type="text" id="f-buscar" placeholder="Ej. Santa Ana, Comuneros, Cúcuta..." oninput="renderTodo()">
     </div>
     <div>
-      <button class="btn-outline" style="width:100%;" onclick="resetFiltros()">Limpiar Filtros</button>
+      <button class="btn-outline" style="width:100%;" onclick="limpiarFiltros()">Limpiar Filtros</button>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PESTAÑA 1: CARGA DIARIA Y TARJETAS POR IPS DOMICILIARIA               -->
+  <!-- PESTAÑA 1: MATRIZ DIARIA ACUMULADA (SIN VARIABILIDAD)                 -->
   <!-- ===================================================================== -->
-  <div id="panel-ips" class="tab-panel active">
-    <div class="upload-section">
-      <div class="drop-area" id="drop-zone" onclick="document.getElementById('file-phd').click()">
-        <h3>Carga Diaria de Archivo PHD (Excel .xlsx, .xls o .csv)</h3>
-        <p>Selecciona o arrastra aquí uno o varios archivos del reporte PHD.<br>
-        <small>Reconoce automáticamente: <code>IPS DOMICILIARIA</code>, <code>NIT</code>, <code>REGIONAL</code>, <code>CIUDAD</code>, <code>FECHA INGRESO</code>, <code>DIAS ESTANCIA</code>, <code>SITUACION</code>, <code>IDENTIFICACION</code>, <code>1er/2o APELLIDO</code>, <code>NOMBRE</code>, <code>CIE 10</code>, <code>MEDICAMENTOS 1-3</code>, <code>IPS DE ORIGEN</code>, <code>FORMA DE CAPTACION</code> y <code>OPORTUNIDAD</code>.</small></p>
-        <button type="button" class="btn-blue">Seleccionar Archivo(s) Excel PHD</button>
-        <input type="file" id="file-phd" accept=".xlsx,.xls,.csv" multiple style="display:none" onchange="procesarArchivosPHD(this.files)">
-      </div>
-    </div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="margin:0; font-size:15px; color:var(--navy-dark);">IPS Domiciliarias Cargadas (Haz clic en una IPS para filtrar sus pacientes)</h3>
-      <span style="font-size:12px; color:var(--text-muted);" id="contador-cards-ips">0 IPS mostradas</span>
-    </div>
-    <div class="ips-cards-grid" id="grid-ips-cards"></div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- PESTAÑA 2: CONSOLIDADO POR REGIONAL                                   -->
-  <!-- ===================================================================== -->
-  <div id="panel-regional" class="tab-panel">
-    <div class="card-table">
-      <div class="card-table-header">
-        <h3>Consolidado Operativo PHD por Regional</h3>
-        <span style="font-size:12px; color:var(--text-muted);">Haz clic en una fila para filtrar esa Regional</span>
-      </div>
-      <div class="table-scroll">
-        <table>
+  <div id="panel-matriz" class="tab-panel active">
+    <div class="matrix-card">
+      <div class="matrix-scroll">
+        <table class="daily-matrix" id="tabla-matriz-diaria">
           <thead>
             <tr>
-              <th>Regional</th>
-              <th>IPS Domiciliarias</th>
-              <th>Ciudades</th>
-              <th>Total Pacientes</th>
-              <th>Activos</th>
-              <th>Egresos</th>
-              <th>Promedio Estancia</th>
-              <th>Estancia Prolongada</th>
-              <th>Con Medicamentos</th>
-              <th>% Oportunidad</th>
+              <th class="col-left">IPS de Origen (Institución Remitente)</th>
+              <th class="col-city">Ciudad / Sede</th>
+              <th>Sin días cargados</th>
+              <th>Total Mes</th>
             </tr>
           </thead>
-          <tbody id="tbody-regional"></tbody>
+          <tbody>
+            <tr>
+              <td colspan="4" style="padding:28px; color:#64748b; text-align:center;">
+                Sube el archivo Excel del primer día del mes (o pulsa <strong>"Cargar Demo Mes en Curso"</strong>) para construir la tabla diaria.
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PESTAÑA 3: CONSOLIDADO POR CIUDAD                                     -->
+  <!-- PESTAÑA 2: DETALLE DE PACIENTES DEL MES EN CURSO                      -->
   <!-- ===================================================================== -->
-  <div id="panel-ciudad" class="tab-panel">
-    <div class="card-table">
-      <div class="card-table-header">
-        <h3>Consolidado Operativo PHD por Ciudad</h3>
-        <span style="font-size:12px; color:var(--text-muted);">Haz clic en una fila para filtrar esa Ciudad</span>
-      </div>
-      <div class="table-scroll">
-        <table>
+  <div id="panel-pacientes" class="tab-panel">
+    <div class="detail-card">
+      <div style="overflow-x:auto;">
+        <table class="detail-table">
           <thead>
             <tr>
+              <th>Día Carga</th>
               <th>Regional</th>
-              <th>Ciudad</th>
-              <th>IPS Domiciliarias</th>
-              <th>Total Pacientes</th>
-              <th>Activos</th>
-              <th>Egresos</th>
-              <th>Promedio Estancia</th>
-              <th>Estancia Prolongada</th>
-              <th>Total Dosis/Día</th>
-              <th>% Oportunidad</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-ciudad"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- PESTAÑA 4: SÁBANA DETALLADA DE PACIENTES PHD                          -->
-  <!-- ===================================================================== -->
-  <div id="panel-detalle" class="tab-panel">
-    <div class="card-table">
-      <div class="card-table-header">
-        <h3>Detalle Clínico y Administrativo de Pacientes PHD</h3>
-        <span style="font-size:12px; font-weight:700; color:var(--sanitas-blue);" id="lbl-mostrando-detalle">Mostrando 0 registros</span>
-      </div>
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
+              <th>Ciudad / Sede</th>
+              <th>IPS de Origen (Remitente)</th>
+              <th>IPS Domiciliaria PHD</th>
+              <th>Identificación</th>
+              <th>Paciente</th>
+              <th>Diagnóstico Ingreso</th>
               <th>Situación</th>
-              <th>Regional / Ciudad</th>
-              <th>IPS Domiciliaria (NIT)</th>
-              <th>Paciente / ID / Edad</th>
-              <th>Ingreso / Egreso / Días</th>
-              <th>Diagnóstico Ingreso & Comorbilidad</th>
-              <th>Esquema Medicamentos (1, 2 y 3)</th>
-              <th>Especialidad / Plan Manejo</th>
-              <th>IPS Origen / Captación</th>
-              <th>Presentación / Valoración / Oportunidad</th>
             </tr>
           </thead>
-          <tbody id="tbody-detalle"></tbody>
+          <tbody id="tbody-pacientes">
+            <tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">No hay pacientes cargados en el mes.</td></tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -581,11 +461,57 @@
 </div>
 
 <script>
-  let registrosPHD = [];
-  let filtradosPHD = [];
-  let nombresArchivos = [];
+  const MESES_ES = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
+  const STORAGE_KEY = 'phd_seguimiento_diario_mes_v1';
 
-  // Limpia nombres de encabezados (tildes, saltos de línea, símbolos y espacios)
+  // Estructura guardada: { mesClave: "2026-11", dias: { "2026-11-01": [ { regional, ciudad, ipsOrigen, ipsDom, idPac, nombre, dx, situacion } ] } }
+  let estadoMes = {
+    mesClave: '',
+    dias: {}
+  };
+
+  // Inicializar fecha actual y mes en curso
+  function obtenerInfoMesActual() {
+    const hoy = new Date();
+    const yyyy = hoy.getFullYear();
+    const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dd = String(hoy.getDate()).padStart(2, '0');
+    return {
+      mesClave: `${yyyy}-${mm}`,
+      fechaHoyISO: `${yyyy}-${mm}-${dd}`,
+      nombreMesAnio: `${MESES_ES[hoy.getMonth()]} ${yyyy}`
+    };
+  }
+
+  function inicializarApp() {
+    const info = obtenerInfoMesActual();
+    document.getElementById('lbl-mes-curso').innerText = `MES EN CURSO: ${info.nombreMesAnio}`;
+    document.getElementById('fecha-corte-dia').value = info.fechaHoyISO;
+
+    try {
+      const guardado = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (guardado && guardado.mesClave === info.mesClave && guardado.dias) {
+        estadoMes = guardado;
+      } else {
+        estadoMes = { mesClave: info.mesClave, dias: {} };
+        guardarEstado();
+      }
+    } catch (e) {
+      estadoMes = { mesClave: info.mesClave, dias: {} };
+    }
+
+    actualizarSelectores();
+    renderTodo();
+  }
+
+  function guardarEstado() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(estadoMes));
+    } catch (e) {
+      console.warn('No se pudo guardar en localStorage:', e);
+    }
+  }
+
   function normKey(str) {
     return String(str || '')
       .replace(/[\r\n\t]+/g, ' ')
@@ -595,13 +521,11 @@
       .replace(/[^a-z0-9]/g, "");
   }
 
-  // Busca valor de columna por coincidencia exacta o parcial
   function getCol(row, keywords) {
     const entries = Object.entries(row).map(([k, v]) => ({
       nk: normKey(k),
       val: v !== undefined && v !== null ? String(v).trim() : ''
     }));
-
     for (const kw of keywords) {
       const hit = entries.find(e => e.nk === kw && e.val !== '');
       if (hit) return hit.val;
@@ -613,42 +537,66 @@
     return '';
   }
 
-  // Formatea fechas de Excel (serial numérico o texto) a DD/MM/AAAA
-  function formatearFecha(val) {
-    if (!val) return '-';
-    if (!isNaN(val) && Number(val) > 25000) {
-      const d = new Date(Math.round((Number(val) - 25569) * 86400 * 1000));
-      if (!isNaN(d.getTime())) {
-        const dd = String(d.getUTCDate()).padStart(2, '0');
-        const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-        const yyyy = d.getUTCFullYear();
-        return `${dd}/${mm}/${yyyy}`;
-      }
+  // Intenta extraer la fecha del nombre del archivo (ej. "PHD_25_11_2026.xlsx" o "2026-11-25")
+  function detectarFechaArchivo(nombreArchivo, fechaFallbackISO) {
+    const info = obtenerInfoMesActual();
+    // Buscar YYYY-MM-DD o YYYY_MM_DD
+    let m = nombreArchivo.match(/(20\d{2})[\-_](\d{1,2})[\-_](\d{1,2})/);
+    if (m) {
+      return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
     }
-    return String(val).trim();
+    // Buscar DD-MM-YYYY o DD_MM_YYYY
+    m = nombreArchivo.match(/(\d{1,2})[\-_](\d{1,2})[\-_](20\d{2})/);
+    if (m) {
+      return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    }
+    // Buscar "DIA 15" o "15 NOV"
+    m = nombreArchivo.toUpperCase().match(/\b([0-2]?\d|3[01])\s*(NOV|NOVIEMBRE|DIC|DICIEMBRE|ENE|ENERO|FEB|FEBRERO|MAR|MARZO|ABR|ABRIL|MAY|MAYO|JUN|JUNIO|JUL|JULIO|AGO|AGOSTO|SEP|SEPTIEMBRE|OCT|OCTUBRE)\b/);
+    if (m) {
+      return `${info.mesClave}-${m[1].padStart(2, '0')}`;
+    }
+    return fechaFallbackISO;
   }
 
-  // Procesamiento local de archivos Excel / CSV
-  async function procesarArchivosPHD(files) {
+  function formatearEtiquetaColumnaDia(fechaISO) {
+    // Convierte "2026-11-05" -> "05 Nov"
+    const [yyyy, mm, dd] = fechaISO.split('-');
+    const mesCorto = MESES_ES[Number(mm) - 1]?.slice(0, 3) || mm;
+    return `${dd} ${mesCorto.charAt(0) + mesCorto.slice(1).toLowerCase()}`;
+  }
+
+  async function procesarArchivosDiarios(files) {
     if (!files || !files.length) return;
-    let acumulados = [];
-    let archivosLeidos = [];
+    const infoMes = obtenerInfoMesActual();
+    const fechaInput = document.getElementById('fecha-corte-dia').value || infoMes.fechaHoyISO;
+
+    let diasActualizados = 0;
+    let archivosRechazados = [];
 
     for (const file of files) {
+      const fechaDetectada = files.length === 1
+        ? fechaInput
+        : detectarFechaArchivo(file.name, fechaInput);
+
+      // Validar estricto: SOLO del mes en curso
+      if (!fechaDetectada.startsWith(infoMes.mesClave)) {
+        archivosRechazados.push(`${file.name} (${fechaDetectada})`);
+        continue;
+      }
+
       const buffer = await file.arrayBuffer();
       const wb = XLSX.read(buffer, { type: 'array' });
-      archivosLeidos.push(file.name);
+      let registrosDelDia = [];
 
       for (const sheetName of wb.SheetNames) {
         const sheet = wb.Sheets[sheetName];
         const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
         if (!matrix || matrix.length < 2) continue;
 
-        // Buscar la fila real de encabezados (donde aparece IPS DOMICILIARIA, IDENTIFICACION o REGIONAL)
         let headerIdx = -1;
         for (let i = 0; i < Math.min(matrix.length, 20); i++) {
           const cleanRow = matrix[i].map(c => normKey(c));
-          if (cleanRow.some(c => c.includes('ipsdomiciliaria') || c === 'identificacion' || c === 'regional')) {
+          if (cleanRow.some(c => c.includes('ipsdeorigen') || c.includes('ipsorigen') || c.includes('ipsdomiciliaria') || c === 'identificacion')) {
             headerIdx = i;
             break;
           }
@@ -658,636 +606,391 @@
         const rows = XLSX.utils.sheet_to_json(sheet, { range: headerIdx, defval: '' });
 
         rows.forEach((row, idx) => {
-          const ipsDom = getCol(row, ['ipsdomiciliaria', 'ipsdomiciliario', 'prestadorphd']);
+          const ipsOrigen = getCol(row, ['ipsdeorigen', 'ipsorigen', 'institucionremitente', 'institucion']);
+          const ipsDom = getCol(row, ['ipsdomiciliaria', 'ipsdomiciliario']);
           const idPac = getCol(row, ['identificacion', 'numeroidentificacion', 'documento', 'cedula']);
           const nombre = getCol(row, ['nombre', 'nombres']);
-          // Saltar filas completamente vacías o subtotales sin paciente ni IPS
-          if (!ipsDom && !idPac && !nombre) return;
 
-          const nit = getCol(row, ['nit']);
-          const regional = (getCol(row, ['regional']) || 'Sin Regional').toUpperCase();
-          const ciudad = (getCol(row, ['ciudad', 'municipio']) || 'Sin Ciudad').toUpperCase();
+          if (!ipsOrigen && !ipsDom && !idPac && !nombre) return;
 
-          const fechaIng = formatearFecha(getCol(row, ['fechaingreso']));
-          const fechaEgr = formatearFecha(getCol(row, ['fechaegreso']));
-          const diasRaw = getCol(row, ['diasestancia', 'estancia', 'dias']);
-          const dias = diasRaw !== '' && !isNaN(diasRaw) ? Number(diasRaw) : 0;
-
-          const situacion = (getCol(row, ['situacion', 'estado']) || 'ACTIVO').toUpperCase();
-          const tipoDoc = getCol(row, ['tipodocid', 'tipodoc', 'tipoidentificacion']);
-          const ap1 = getCol(row, ['1erapellido', 'primerapellido', 'apellido1']);
-          const ap2 = getCol(row, ['2oapellido', 'segundoapellido', 'apellido2']);
+          const regional = (getCol(row, ['regional']) || 'BUCARAMANGA').toUpperCase();
+          const ciudad = (getCol(row, ['ciudad', 'municipio', 'sede']) || 'Sin Ciudad').toUpperCase();
+          const ap1 = getCol(row, ['1erapellido', 'primerapellido', 'apellidos']);
+          const ap2 = getCol(row, ['2oapellido', 'segundoapellido']);
           const nombreCompleto = `${nombre} ${ap1} ${ap2}`.replace(/\s+/g, ' ').trim() || 'Paciente PHD';
+          const dx = getCol(row, ['diagnosticodeingreso', 'diagnosticoingreso', 'diagnostico', 'cie10dxingreso']);
+          const situacion = (getCol(row, ['situacion', 'estado']) || 'ACTIVO').toUpperCase();
 
-          const edadAnios = getCol(row, ['edadmayoresa1ano', 'edadanios', 'edad']);
-          const edadDias = getCol(row, ['edadmenoresa1ano', 'edaddias']);
-          const edadTexto = edadAnios ? `${edadAnios} años` : (edadDias ? `${edadDias} días` : '-');
-
-          const genero = getCol(row, ['genero', 'sexo']);
-          const tipoAfiliado = getCol(row, ['tipodeafiliado', 'tipoafiliado']);
-
-          const cie10Ing = getCol(row, ['cie10dxingreso', 'cie10ingreso', 'cie10']);
-          const dxIng = getCol(row, ['diagnosticodeingreso', 'diagnosticoingreso', 'diagnostico']);
-          const cie10Com = getCol(row, ['cie10dxcomorbilidad', 'cie10comorbilidad']);
-          const dxCom = getCol(row, ['diagnosticocomorbilidad', 'comorbilidad']);
-
-          const origenHosp = getCol(row, ['origendelahospitalizacion', 'origenhospitalizacion', 'origen']);
-          const planManejo = getCol(row, ['seguimientoplandemanejo', 'seguimiento', 'plandemanejo']);
-
-          const med1 = getCol(row, ['nombremedicamentoprincipal', 'medicamentoprincipal', 'medicamento1']);
-          const dosis1 = getCol(row, ['ndedosisdiamedicamentoprincipal', 'dosisdiamedicamentoprincipal', 'dosis1']);
-          const med2 = getCol(row, ['nombredemedicamenton2', 'medicamenton2', 'medicamento2']);
-          const dosis2 = getCol(row, ['ndedosisdiadelmedicamenton2', 'dosisdiadelmedicamenton2', 'dosis2']);
-          const med3 = getCol(row, ['nombredelmedicamenton3', 'medicamenton3', 'medicamento3']);
-          const dosis3 = getCol(row, ['ndedosisdiademedicamenton3', 'dosisdiademedicamenton3', 'dosis3']);
-          const totalDosisRaw = getCol(row, ['totaldosismedicamentoaldia', 'totaldosis']);
-          const totalDosis = totalDosisRaw !== '' && !isNaN(totalDosisRaw)
-            ? Number(totalDosisRaw)
-            : ((Number(dosis1) || 0) + (Number(dosis2) || 0) + (Number(dosis3) || 0));
-
-          const especialidad = getCol(row, ['especialidadmedicotratante', 'especialidad']);
-          const ipsOrigen = getCol(row, ['ipsdeorigen', 'ipsorigen']);
-          const estadoEgreso = getCol(row, ['estadoalegreso', 'estadoegreso']);
-          const copago = getCol(row, ['copagosino', 'copago']);
-          const formaCaptacion = getCol(row, ['formadecaptacion', 'captacion']);
-          const fechaPres = getCol(row, ['fechayhoradepresentacion', 'fechapresentacion']);
-          const fechaVal = getCol(row, ['fechayhoradevaloracion', 'fechavaloracion']);
-          const oportunidad = getCol(row, ['oportunidad']).toUpperCase();
-
-          acumulados.push({
-            ipsDom: ipsDom || 'IPS Domiciliaria No Especificada',
-            nit,
+          registrosDelDia.push({
+            fechaISO: fechaDetectada,
             regional,
             ciudad,
-            fechaIng,
-            fechaEgr,
-            dias,
-            situacion,
-            tipoDoc,
-            idPac: idPac || `PHD-${idx + 1}`,
+            ipsOrigen: ipsOrigen || ipsDom || 'IPS Origen No Especificada',
+            ipsDom: ipsDom || '-',
+            idPac: idPac || `REG-${idx + 1}`,
             nombreCompleto,
-            edadTexto,
-            genero,
-            tipoAfiliado,
-            cie10Ing,
-            dxIng,
-            cie10Com,
-            dxCom,
-            origenHosp,
-            planManejo,
-            med1, dosis1,
-            med2, dosis2,
-            med3, dosis3,
-            totalDosis,
-            especialidad,
-            ipsOrigen,
-            estadoEgreso,
-            copago,
-            formaCaptacion,
-            fechaPres,
-            fechaVal,
-            oportunidad
+            dx,
+            situacion
           });
         });
       }
+
+      if (registrosDelDia.length > 0) {
+        estadoMes.dias[fechaDetectada] = registrosDelDia;
+        diasActualizados++;
+      }
     }
 
-    registrosPHD = acumulados;
-    nombresArchivos = archivosLeidos;
-    document.getElementById('archivo-info').innerHTML =
-      `Archivos cargados: <strong>${nombresArchivos.join(', ')}</strong> (${registrosPHD.length} registros PHD)`;
+    guardarEstado();
+    actualizarSelectores();
+    renderTodo();
 
-    inicializarSelectores();
-    actualizarVista();
+    if (archivosRechazados.length > 0) {
+      alert(`Se omitieron archivos fuera del mes en curso (${infoMes.nombreMesAnio}):\n- ${archivosRechazados.join('\n- ')}`);
+    } else if (diasActualizados > 0) {
+      // Avanzar automáticamente el selector de fecha al día siguiente para facilitar cargas consecutivas
+      const partes = fechaInput.split('-').map(Number);
+      const sigDia = new Date(partes[0], partes[1] - 1, partes[2] + 1);
+      const sigISO = `${sigDia.getFullYear()}-${String(sigDia.getMonth() + 1).padStart(2, '0')}-${String(sigDia.getDate()).padStart(2, '0')}`;
+      if (sigISO.startsWith(infoMes.mesClave)) {
+        document.getElementById('fecha-corte-dia').value = sigISO;
+      }
+    }
   }
 
-  function inicializarSelectores() {
+  function eliminarDia(fechaISO) {
+    delete estadoMes.dias[fechaISO];
+    guardarEstado();
+    actualizarSelectores();
+    renderTodo();
+  }
+
+  function reiniciarMes() {
+    if (!confirm('¿Seguro que deseas borrar todos los días cargados del mes actual para iniciar desde cero?')) return;
+    const info = obtenerInfoMesActual();
+    estadoMes = { mesClave: info.mesClave, dias: {} };
+    guardarEstado();
+    actualizarSelectores();
+    renderTodo();
+  }
+
+  function obtenerTodosRegistrosMes() {
+    const fechas = Object.keys(estadoMes.dias).sort();
+    let todos = [];
+    fechas.forEach(f => {
+      todos = todos.concat(estadoMes.dias[f]);
+    });
+    return todos;
+  }
+
+  function actualizarSelectores() {
+    const todos = obtenerTodosRegistrosMes();
     const selReg = document.getElementById('f-regional');
-    const regs = [...new Set(registrosPHD.map(r => r.regional))].sort();
-    selReg.innerHTML = '<option value="">Todas las Regionales (' + regs.length + ')</option>' +
+    const regActual = selReg.value;
+    const regs = [...new Set(todos.map(r => r.regional))].sort();
+    selReg.innerHTML = '<option value="">Todas las Regionales</option>' +
       regs.map(r => `<option value="${r}">${r}</option>`).join('');
+    if (regs.includes(regActual)) selReg.value = regActual;
 
-    const selSit = document.getElementById('f-situacion');
-    const sits = [...new Set(registrosPHD.map(r => r.situacion))].sort();
-    selSit.innerHTML = '<option value="">Todas las Situaciones</option>' +
-      sits.map(s => `<option value="${s}">${s}</option>`).join('');
+    const selDia = document.getElementById('f-dia');
+    const diaActual = selDia.value;
+    const fechas = Object.keys(estadoMes.dias).sort();
+    selDia.innerHTML = '<option value="">Todos los días cargados</option>' +
+      fechas.map(f => `<option value="${f}">${formatearEtiquetaColumnaDia(f)} (${estadoMes.dias[f].length} pac.)</option>`).join('');
+    if (fechas.includes(diaActual)) selDia.value = diaActual;
 
-    const selOri = document.getElementById('f-origen');
-    const oris = [...new Set(registrosPHD.map(r => r.origenHosp).filter(Boolean))].sort();
-    selOri.innerHTML = '<option value="">Todos los Orígenes</option>' +
-      oris.map(o => `<option value="${o}">${o}</option>`).join('');
-
-    onRegionalChange();
+    onRegionalChange(false);
   }
 
-  function onRegionalChange() {
+  function onRegionalChange(reRender = true) {
     const reg = document.getElementById('f-regional').value;
-    const sub = reg ? registrosPHD.filter(r => r.regional === reg) : registrosPHD;
+    const todos = obtenerTodosRegistrosMes();
+    const sub = reg ? todos.filter(r => r.regional === reg) : todos;
     const ciudades = [...new Set(sub.map(r => r.ciudad))].sort();
     const selCiu = document.getElementById('f-ciudad');
-    selCiu.innerHTML = '<option value="">Todas las Ciudades (' + ciudades.length + ')</option>' +
+    selCiu.innerHTML = '<option value="">Todas las Ciudades</option>' +
       ciudades.map(c => `<option value="${c}">${c}</option>`).join('');
-    onCiudadChange();
+    if (reRender) renderTodo();
   }
 
-  function onCiudadChange() {
-    const reg = document.getElementById('f-regional').value;
-    const ciu = document.getElementById('f-ciudad').value;
-    let sub = registrosPHD;
-    if (reg) sub = sub.filter(r => r.regional === reg);
-    if (ciu) sub = sub.filter(r => r.ciudad === ciu);
-
-    const ipsList = [...new Set(sub.map(r => r.ipsDom))].sort();
-    const selIps = document.getElementById('f-ips');
-    selIps.innerHTML = '<option value="">Todas las IPS Domiciliarias (' + ipsList.length + ')</option>' +
-      ipsList.map(i => `<option value="${i}">${i}</option>`).join('');
-    actualizarVista();
-  }
-
-  function resetFiltros() {
+  function limpiarFiltros() {
     document.getElementById('f-regional').value = '';
-    onRegionalChange();
-    document.getElementById('f-situacion').value = '';
-    document.getElementById('f-origen').value = '';
+    onRegionalChange(false);
+    document.getElementById('f-dia').value = '';
     document.getElementById('f-buscar').value = '';
-    actualizarVista();
+    renderTodo();
   }
 
-  function esActivo(sit) {
-    return /(ACTIV|VIGENT|EN ATENCION|HOSPITALIZ|CONTINUA)/.test(sit) && !/(EGRES|ALTA|INACTIV|CANCEL)/.test(sit);
+  function renderTodo() {
+    renderChipsDias();
+    renderMatrizDiaria();
+    renderTablaPacientes();
   }
 
-  function esEgreso(sit, fechaEgr) {
-    return /(EGRES|ALTA|CERRAD|FINALIZ)/.test(sit) || (fechaEgr && fechaEgr !== '-' && fechaEgr !== '');
+  function renderChipsDias() {
+    const cont = document.getElementById('lista-dias-cargados');
+    const fechas = Object.keys(estadoMes.dias).sort();
+    if (!fechas.length) {
+      cont.innerHTML = '<span style="color:#64748b;">Ningún día cargado aún.</span>';
+      return;
+    }
+    cont.innerHTML = fechas.map(f => `
+      <span class="day-chip">
+        ${formatearEtiquetaColumnaDia(f)} (${estadoMes.dias[f].length})
+        <button type="button" title="Quitar este día" onclick="eliminarDia('${f}')">×</button>
+      </span>
+    `).join('');
   }
 
-  function esOportuno(opo) {
-    return /^(SI|SÍ|OPORTUN|1|CUMPLE|OK)/.test(opo);
-  }
-
-  function actualizarVista() {
-    const reg = document.getElementById('f-regional').value;
-    const ciu = document.getElementById('f-ciudad').value;
-    const ips = document.getElementById('f-ips').value;
-    const sit = document.getElementById('f-situacion').value;
-    const ori = document.getElementById('f-origen').value;
+  // Construye la tabla diaria acumulada sin variabilidad (IPS de Origen | Ciudad / Sede | Día 1 | Día 2 ... | Total Mes)
+  function renderMatrizDiaria() {
+    const tabla = document.getElementById('tabla-matriz-diaria');
+    const fechas = Object.keys(estadoMes.dias).sort();
+    const regFiltro = document.getElementById('f-regional').value;
+    const ciuFiltro = document.getElementById('f-ciudad').value;
     const q = document.getElementById('f-buscar').value.toLowerCase().trim();
-    const umbral = Number(document.getElementById('umbral-dias').value) || 10;
 
-    filtradosPHD = registrosPHD.filter(r => {
-      if (reg && r.regional !== reg) return false;
-      if (ciu && r.ciudad !== ciu) return false;
-      if (ips && r.ipsDom !== ips) return false;
-      if (sit && r.situacion !== sit) return false;
-      if (ori && r.origenHosp !== ori) return false;
-      if (q) {
-        const blob = `${r.idPac} ${r.nombreCompleto} ${r.ipsDom} ${r.regional} ${r.ciudad} ${r.cie10Ing} ${r.dxIng} ${r.med1} ${r.med2} ${r.med3} ${r.ipsOrigen}`.toLowerCase();
-        if (!blob.includes(q)) return false;
-      }
-      return true;
+    if (!fechas.length) {
+      tabla.innerHTML = `
+        <thead>
+          <tr>
+            <th class="col-left">IPS de Origen (Institución Remitente)</th>
+            <th class="col-city">Ciudad / Sede</th>
+            <th>Sin días cargados</th>
+            <th>Total Mes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="4" style="padding:28px; color:#64748b; text-align:center;">Sube el archivo Excel del día en curso (o pulsa <strong>"Cargar Demo Mes en Curso"</strong>) para construir la matriz diaria.</td></tr>
+        </tbody>`;
+      return;
+    }
+
+    // Agrupar filas únicas por (IPS de Origen + Ciudad)
+    const mapaFilas = new Map();
+
+    fechas.forEach(fecha => {
+      const listaDia = estadoMes.dias[fecha] || [];
+      listaDia.forEach(reg => {
+        if (regFiltro && reg.regional !== regFiltro) return;
+        if (ciuFiltro && reg.ciudad !== ciuFiltro) return;
+        if (q && !`${reg.ipsOrigen} ${reg.ciudad} ${reg.regional}`.toLowerCase().includes(q)) return;
+
+        const key = `${reg.ipsOrigen}|||${reg.ciudad}`;
+        if (!mapaFilas.has(key)) {
+          mapaFilas.set(key, {
+            ipsOrigen: reg.ipsOrigen,
+            ciudad: reg.ciudad,
+            conteosPorDia: {},
+            totalMes: 0
+          });
+        }
+        const item = mapaFilas.get(key);
+        item.conteosPorDia[fecha] = (item.conteosPorDia[fecha] || 0) + 1;
+        item.totalMes += 1;
+      });
     });
 
-    // Actualizar KPIs globales
-    const total = filtradosPHD.length;
-    const activos = filtradosPHD.filter(r => esActivo(r.situacion)).length;
-    const egresos = filtradosPHD.filter(r => esEgreso(r.situacion, r.fechaEgr)).length;
-    const larga = filtradosPHD.filter(r => r.dias >= umbral).length;
-    const sumDias = filtradosPHD.reduce((acc, r) => acc + r.dias, 0);
-    const promDias = total ? (sumDias / total).toFixed(1) : '0.0';
+    // Ordenar filas de mayor a menor Total Mes (igual que la tabla de referencia)
+    const filas = Array.from(mapaFilas.values()).sort((a, b) => b.totalMes - a.totalMes || a.ipsOrigen.localeCompare(b.ipsOrigen));
 
-    const conMeds = filtradosPHD.filter(r => r.med1 || r.med2 || r.med3).length;
-    const sumDosis = filtradosPHD.reduce((acc, r) => acc + r.totalDosis, 0);
-
-    const evalOpo = filtradosPHD.filter(r => r.oportunidad !== '');
-    const cumOpo = evalOpo.filter(r => esOportuno(r.oportunidad)).length;
-    const pctOpo = evalOpo.length ? Math.round((cumOpo / evalOpo.length) * 100) : 0;
-
-    const ipsUnicas = [...new Set(filtradosPHD.map(r => r.ipsDom))];
-    const ciudadesUnicas = [...new Set(filtradosPHD.map(r => r.ciudad))];
-
-    document.getElementById('kpi-total').innerText = total;
-    document.getElementById('tab-count').innerText = total;
-    document.getElementById('kpi-sub-ips').innerText = `${ipsUnicas.length} IPS Domiciliarias · ${ciudadesUnicas.length} Ciudades`;
-    document.getElementById('kpi-activos').innerText = activos;
-    document.getElementById('kpi-egresos').innerText = egresos;
-    document.getElementById('kpi-larga').innerText = larga;
-    document.getElementById('kpi-prom-dias').innerText = `Promedio: ${promDias} días`;
-    document.getElementById('kpi-meds').innerText = conMeds;
-    document.getElementById('kpi-dosis-tot').innerText = `${sumDosis} dosis/día acumuladas`;
-    document.getElementById('kpi-oportunidad').innerText = `${pctOpo}%`;
-    document.getElementById('kpi-opo-detalle').innerText = `${cumOpo} oportunos / ${evalOpo.length} evaluados`;
-
-    renderCardsIPS(ipsUnicas, ips, umbral);
-    renderTablaRegional(umbral);
-    renderTablaCiudad(umbral);
-    renderTablaDetalle(umbral);
-  }
-
-  function renderCardsIPS(ipsUnicas, ipsSeleccionada, umbral) {
-    const grid = document.getElementById('grid-ips-cards');
-    document.getElementById('contador-cards-ips').innerText = `${ipsUnicas.length} IPS mostradas`;
-
-    if (!ipsUnicas.length) {
-      grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; background:#fff; border-radius:10px; color:#64748b;">Carga un archivo Excel de PHD o pulsa "Cargar Censo Demo PHD" para visualizar las IPS Domiciliarias.</div>';
-      return;
-    }
-
-    grid.innerHTML = ipsUnicas.sort().map(nombreIps => {
-      const sub = filtradosPHD.filter(r => r.ipsDom === nombreIps);
-      const act = sub.filter(r => esActivo(r.situacion)).length;
-      const egr = sub.filter(r => esEgreso(r.situacion, r.fechaEgr)).length;
-      const est = sub.filter(r => r.dias >= umbral).length;
-      const sample = sub[0];
-      const escaped = nombreIps.replace(/'/g, "\\'");
-
-      return `
-        <div class="ips-card ${ipsSeleccionada === nombreIps ? 'selected' : ''}" onclick="toggleIpsCard('${escaped}')">
-          <div class="ips-top-tags">
-            <span class="tag-city">${sample.ciudad}</span>
-            <span class="tag-reg">${sample.regional}</span>
-          </div>
-          <div class="ips-title">${nombreIps}</div>
-          <div class="ips-nit">NIT: ${sample.nit || 'No registrado'}</div>
-          <div class="ips-footer">
-            <span>Total PHD: <strong>${sub.length}</strong></span>
-            <div style="display:flex; gap:4px;">
-              <span class="pill-stat st-act" title="Activos">Act: ${act}</span>
-              <span class="pill-stat st-egr" title="Egresos">Egr: ${egr}</span>
-              <span class="pill-stat st-est" title="Estancia >= ${umbral}d">&ge;${umbral}d: ${est}</span>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function toggleIpsCard(nombreIps) {
-    const sel = document.getElementById('f-ips');
-    sel.value = (sel.value === nombreIps) ? '' : nombreIps;
-    actualizarVista();
-  }
-
-  function renderTablaRegional(umbral) {
-    const tbody = document.getElementById('tbody-regional');
-    const regs = [...new Set(filtradosPHD.map(r => r.regional))].sort();
-    if (!regs.length) {
-      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Sin datos cargados.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = regs.map(reg => {
-      const sub = filtradosPHD.filter(r => r.regional === reg);
-      const nIps = new Set(sub.map(r => r.ipsDom)).size;
-      const nCiu = new Set(sub.map(r => r.ciudad)).size;
-      const act = sub.filter(r => esActivo(r.situacion)).length;
-      const egr = sub.filter(r => esEgreso(r.situacion, r.fechaEgr)).length;
-      const prom = (sub.reduce((a, b) => a + b.dias, 0) / sub.length).toFixed(1);
-      const larga = sub.filter(r => r.dias >= umbral).length;
-      const meds = sub.filter(r => r.med1 || r.med2 || r.med3).length;
-      const evalOpo = sub.filter(r => r.oportunidad !== '');
-      const pctOpo = evalOpo.length ? Math.round((evalOpo.filter(r => esOportuno(r.oportunidad)).length / evalOpo.length) * 100) + '%' : 'N/A';
-
-      return `
-        <tr style="cursor:pointer;" onclick="filtrarPorRegionalFila('${reg.replace(/'/g, "\\'")}')">
-          <td><strong>${reg}</strong></td>
-          <td>${nIps}</td>
-          <td>${nCiu}</td>
-          <td><strong>${sub.length}</strong></td>
-          <td><span class="badge-sit sit-activo">${act}</span></td>
-          <td><span class="badge-sit sit-egreso">${egr}</span></td>
-          <td>${prom} días</td>
-          <td><strong>${larga}</strong></td>
-          <td>${meds}</td>
-          <td><strong>${pctOpo}</strong></td>
+    // Encabezado Amarillo sin variabilidad
+    let theadHtml = `
+      <thead>
+        <tr>
+          <th class="col-left">IPS de Origen (Institución Remitente)</th>
+          <th class="col-city">Ciudad / Sede</th>
+          ${fechas.map(f => `<th>${formatearEtiquetaColumnaDia(f)}</th>`).join('')}
+          <th>Total Mes</th>
         </tr>
-      `;
-    }).join('');
-  }
+      </thead>`;
 
-  function filtrarPorRegionalFila(reg) {
-    document.getElementById('f-regional').value = reg;
-    onRegionalChange();
-    cambiarTab('panel-detalle', document.querySelectorAll('.tab-btn')[3]);
-  }
-
-  function renderTablaCiudad(umbral) {
-    const tbody = document.getElementById('tbody-ciudad');
-    const pares = [...new Set(filtradosPHD.map(r => `${r.regional}|||${r.ciudad}`))].sort();
-    if (!pares.length) {
-      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Sin datos cargados.</td></tr>';
+    if (!filas.length) {
+      tabla.innerHTML = theadHtml + `<tbody><tr><td colspan="${fechas.length + 3}" style="padding:24px; text-align:center; color:#64748b;">No hay instituciones que coincidan con los filtros seleccionados.</td></tr></tbody>`;
       return;
     }
 
-    tbody.innerHTML = pares.map(par => {
-      const [reg, ciu] = par.split('|||');
-      const sub = filtradosPHD.filter(r => r.regional === reg && r.ciudad === ciu);
-      const nIps = new Set(sub.map(r => r.ipsDom)).size;
-      const act = sub.filter(r => esActivo(r.situacion)).length;
-      const egr = sub.filter(r => esEgreso(r.situacion, r.fechaEgr)).length;
-      const prom = (sub.reduce((a, b) => a + b.dias, 0) / sub.length).toFixed(1);
-      const larga = sub.filter(r => r.dias >= umbral).length;
-      const dosis = sub.reduce((a, b) => a + b.totalDosis, 0);
-      const evalOpo = sub.filter(r => r.oportunidad !== '');
-      const pctOpo = evalOpo.length ? Math.round((evalOpo.filter(r => esOportuno(r.oportunidad)).length / evalOpo.length) * 100) + '%' : 'N/A';
+    // Totales verticales por cada día y total general del mes
+    const totalesPorDia = {};
+    fechas.forEach(f => totalesPorDia[f] = 0);
+    let granTotalMes = 0;
 
-      return `
-        <tr style="cursor:pointer;" onclick="filtrarPorCiudadFila('${reg.replace(/'/g, "\\'")}', '${ciu.replace(/'/g, "\\'")}')">
-          <td>${reg}</td>
-          <td><strong>${ciu}</strong></td>
-          <td>${nIps}</td>
-          <td><strong>${sub.length}</strong></td>
-          <td><span class="badge-sit sit-activo">${act}</span></td>
-          <td><span class="badge-sit sit-egreso">${egr}</span></td>
-          <td>${prom} días</td>
-          <td><strong>${larga}</strong></td>
-          <td>${dosis}</td>
-          <td><strong>${pctOpo}</strong></td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-  function filtrarPorCiudadFila(reg, ciu) {
-    document.getElementById('f-regional').value = reg;
-    onRegionalChange();
-    document.getElementById('f-ciudad').value = ciu;
-    onCiudadChange();
-    cambiarTab('panel-detalle', document.querySelectorAll('.tab-btn')[3]);
-  }
-
-  function renderTablaDetalle(umbral) {
-    const tbody = document.getElementById('tbody-detalle');
-    document.getElementById('lbl-mostrando-detalle').innerText = `Mostrando ${filtradosPHD.length} registros PHD`;
-
-    if (!filtradosPHD.length) {
-      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:24px; color:#64748b;">No hay registros PHD que coincidan con los filtros seleccionados.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = filtradosPHD.map(r => {
-      const sitClass = esActivo(r.situacion) ? 'sit-activo' : (esEgreso(r.situacion, r.fechaEgr) ? 'sit-egreso' : 'sit-otro');
-      const opoClass = r.oportunidad === '' ? 'opo-na' : (esOportuno(r.oportunidad) ? 'opo-si' : 'opo-no');
-
-      const medsHtml = [
-        r.med1 ? `<span class="med-chip">1) ${r.med1} (${r.dosis1 || 0}/d)</span>` : '',
-        r.med2 ? `<span class="med-chip">2) ${r.med2} (${r.dosis2 || 0}/d)</span>` : '',
-        r.med3 ? `<span class="med-chip">3) ${r.med3} (${r.dosis3 || 0}/d)</span>` : '',
-        r.totalDosis ? `<div style="font-size:10.5px; font-weight:700; color:#334155;">Total dosis/día: ${r.totalDosis}</div>` : ''
-      ].filter(Boolean).join('<br>') || '<span style="color:#94a3b8;">Sin medicamentos</span>';
+    const tbodyRows = filas.map(fila => {
+      granTotalMes += fila.totalMes;
+      const celdasDias = fechas.map(f => {
+        const val = fila.conteosPorDia[f] || 0;
+        totalesPorDia[f] += val;
+        return `<td class="${val > 0 ? 'pos-val' : 'zero-val'}">${val}</td>`;
+      }).join('');
 
       return `
         <tr>
-          <td>
-            <span class="badge-sit ${sitClass}">${r.situacion}</span>
-            ${r.estadoEgreso ? `<div style="font-size:10.5px; color:#475569; margin-top:3px;">Egr: ${r.estadoEgreso}</div>` : ''}
-          </td>
-          <td>
-            <strong>${r.regional}</strong><br>
-            <span style="color:#475569;">${r.ciudad}</span>
-          </td>
-          <td>
-            <strong>${r.ipsDom}</strong><br>
-            <small style="color:#64748b;">NIT: ${r.nit || '-'}</small>
-          </td>
-          <td>
-            <strong>${r.tipoDoc} ${r.idPac}</strong><br>
-            <span style="font-weight:600;">${r.nombreCompleto}</span><br>
-            <small style="color:#64748b;">${r.edadTexto} · ${r.genero || '-'} · ${r.tipoAfiliado || '-'}</small>
-          </td>
-          <td>
-            <div>Ing: <strong>${r.fechaIng}</strong></div>
-            <div>Egr: ${r.fechaEgr}</div>
-            <div style="margin-top:3px; font-weight:700; color:${r.dias >= umbral ? '#b45309' : '#0f172a'};">${r.dias} días</div>
-          </td>
-          <td>
-            <div><strong>${r.cie10Ing}</strong> ${r.dxIng}</div>
-            ${r.dxCom ? `<div style="font-size:11px; color:#64748b; margin-top:3px;">Comorb: <strong>${r.cie10Com}</strong> ${r.dxCom}</div>` : ''}
-          </td>
-          <td>${medsHtml}</td>
-          <td>
-            <div style="font-weight:600; color:#0369a1;">${r.especialidad || '-'}</div>
-            <div style="font-size:11px; color:#334155; margin-top:2px;">${r.planManejo || '-'}</div>
-          </td>
-          <td>
-            <div><strong>${r.ipsOrigen || '-'}</strong></div>
-            <div style="font-size:11px; color:#475569;">Origen: ${r.origenHosp || '-'}</div>
-            <div style="font-size:11px; color:#475569;">Captación: ${r.formaCaptacion || '-'} · Copago: ${r.copago || '-'}</div>
-          </td>
-          <td>
-            <div style="font-size:11px;">Pres: ${r.fechaPres || '-'}</div>
-            <div style="font-size:11px;">Val: ${r.fechaVal || '-'}</div>
-            <div style="margin-top:4px;"><span class="badge-opo ${opoClass}">Oportunidad: ${r.oportunidad || 'N/R'}</span></div>
-          </td>
+          <td class="col-ips">${fila.ipsOrigen}</td>
+          <td class="col-city">${fila.ciudad}</td>
+          ${celdasDias}
+          <td class="col-total-row">${fila.totalMes}</td>
         </tr>
       `;
     }).join('');
+
+    const etiquetaTotal = regFiltro ? `TOTAL REGIONAL ${regFiltro}` : 'TOTAL GENERAL MES EN CURSO';
+    const filaTotalHtml = `
+      <tr class="total-footer">
+        <td class="col-ips" style="background:#e2e8f0;">${etiquetaTotal}</td>
+        <td class="col-city" style="text-align:center;">—</td>
+        ${fechas.map(f => `<td>${totalesPorDia[f]}</td>`).join('')}
+        <td>${granTotalMes}</td>
+      </tr>
+    `;
+
+    tabla.innerHTML = theadHtml + `<tbody>${tbodyRows}${filaTotalHtml}</tbody>`;
   }
 
-  // Exportar Excel consolidado en 4 hojas (Resumen Regional, Resumen Ciudad, Resumen IPS y Sábana Detallada)
-  function exportarExcelPHD() {
-    if (!filtradosPHD.length) {
-      alert('No hay registros PHD cargados para exportar.');
+  function renderTablaPacientes() {
+    const tbody = document.getElementById('tbody-pacientes');
+    const regFiltro = document.getElementById('f-regional').value;
+    const ciuFiltro = document.getElementById('f-ciudad').value;
+    const diaFiltro = document.getElementById('f-dia').value;
+    const q = document.getElementById('f-buscar').value.toLowerCase().trim();
+
+    let todos = obtenerTodosRegistrosMes();
+    const filtrados = todos.filter(r => {
+      if (regFiltro && r.regional !== regFiltro) return false;
+      if (ciuFiltro && r.ciudad !== ciuFiltro) return false;
+      if (diaFiltro && r.fechaISO !== diaFiltro) return false;
+      if (q && !`${r.ipsOrigen} ${r.ciudad} ${r.idPac} ${r.nombreCompleto} ${r.dx}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    document.getElementById('count-pac').innerText = filtrados.length;
+
+    if (!filtrados.length) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">No hay pacientes para mostrar.</td></tr>';
       return;
     }
 
-    const wb = XLSX.utils.book_new();
-
-    // Hoja 1: Resumen Regional
-    const regs = [...new Set(filtradosPHD.map(r => r.regional))].sort();
-    const hojaRegional = regs.map(reg => {
-      const sub = filtradosPHD.filter(r => r.regional === reg);
-      return {
-        Regional: reg,
-        IPS_Domiciliarias: new Set(sub.map(r => r.ipsDom)).size,
-        Ciudades: new Set(sub.map(r => r.ciudad)).size,
-        Total_Pacientes: sub.length,
-        Activos: sub.filter(r => esActivo(r.situacion)).length,
-        Egresos: sub.filter(r => esEgreso(r.situacion, r.fechaEgr)).length,
-        Promedio_Dias_Estancia: Number((sub.reduce((a, b) => a + b.dias, 0) / sub.length).toFixed(1))
-      };
-    });
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(hojaRegional), '1_Resumen_Regional');
-
-    // Hoja 2: Resumen Ciudad
-    const pares = [...new Set(filtradosPHD.map(r => `${r.regional}|||${r.ciudad}`))].sort();
-    const hojaCiudad = pares.map(par => {
-      const [reg, ciu] = par.split('|||');
-      const sub = filtradosPHD.filter(r => r.regional === reg && r.ciudad === ciu);
-      return {
-        Regional: reg,
-        Ciudad: ciu,
-        IPS_Domiciliarias: new Set(sub.map(r => r.ipsDom)).size,
-        Total_Pacientes: sub.length,
-        Activos: sub.filter(r => esActivo(r.situacion)).length,
-        Egresos: sub.filter(r => esEgreso(r.situacion, r.fechaEgr)).length,
-        Promedio_Dias_Estancia: Number((sub.reduce((a, b) => a + b.dias, 0) / sub.length).toFixed(1))
-      };
-    });
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(hojaCiudad), '2_Resumen_Ciudad');
-
-    // Hoja 3: Resumen IPS Domiciliaria
-    const ipsList = [...new Set(filtradosPHD.map(r => r.ipsDom))].sort();
-    const hojaIps = ipsList.map(ips => {
-      const sub = filtradosPHD.filter(r => r.ipsDom === ips);
-      return {
-        Regional: sub[0].regional,
-        Ciudad: sub[0].ciudad,
-        IPS_Domiciliaria: ips,
-        NIT: sub[0].nit,
-        Total_Pacientes: sub.length,
-        Activos: sub.filter(r => esActivo(r.situacion)).length,
-        Egresos: sub.filter(r => esEgreso(r.situacion, r.fechaEgr)).length,
-        Total_Dosis_Dia: sub.reduce((a, b) => a + b.totalDosis, 0)
-      };
-    });
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(hojaIps), '3_Resumen_IPS_Domiciliaria');
-
-    // Hoja 4: Detalle Completo
-    const hojaDetalle = filtradosPHD.map(r => ({
-      IPS_DOMICILIARIA: r.ipsDom,
-      NIT: r.nit,
-      REGIONAL: r.regional,
-      CIUDAD: r.ciudad,
-      FECHA_INGRESO: r.fechaIng,
-      FECHA_EGRESO: r.fechaEgr,
-      DIAS_ESTANCIA: r.dias,
-      SITUACION: r.situacion,
-      TIPO_DOC: r.tipoDoc,
-      IDENTIFICACION: r.idPac,
-      PACIENTE: r.nombreCompleto,
-      EDAD: r.edadTexto,
-      GENERO: r.genero,
-      TIPO_AFILIADO: r.tipoAfiliado,
-      CIE10_INGRESO: r.cie10Ing,
-      DIAGNOSTICO_INGRESO: r.dxIng,
-      CIE10_COMORBILIDAD: r.cie10Com,
-      DIAGNOSTICO_COMORBILIDAD: r.dxCom,
-      ORIGEN_HOSPITALIZACION: r.origenHosp,
-      SEGUIMIENTO_PLAN_MANEJO: r.planManejo,
-      MEDICAMENTO_PRINCIPAL: r.med1,
-      DOSIS_DIA_1: r.dosis1,
-      MEDICAMENTO_2: r.med2,
-      DOSIS_DIA_2: r.dosis2,
-      MEDICAMENTO_3: r.med3,
-      DOSIS_DIA_3: r.dosis3,
-      TOTAL_DOSIS_DIA: r.totalDosis,
-      ESPECIALIDAD_TRATANTE: r.especialidad,
-      IPS_ORIGEN: r.ipsOrigen,
-      ESTADO_EGRESO: r.estadoEgreso,
-      COPAGO: r.copago,
-      FORMA_CAPTACION: r.formaCaptacion,
-      FECHA_PRESENTACION: r.fechaPres,
-      FECHA_VALORACION: r.fechaVal,
-      OPORTUNIDAD: r.oportunidad
-    }));
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(hojaDetalle), '4_Detalle_Pacientes_PHD');
-
-    XLSX.writeFile(wb, `Analizador_Censo_PHD_Sanitas_${new Date().toISOString().slice(0,10)}.xlsx`);
+    tbody.innerHTML = filtrados.map(r => `
+      <tr>
+        <td><strong>${formatearEtiquetaColumnaDia(r.fechaISO)}</strong></td>
+        <td>${r.regional}</td>
+        <td>${r.ciudad}</td>
+        <td><strong>${r.ipsOrigen}</strong></td>
+        <td>${r.ipsDom}</td>
+        <td>${r.idPac}</td>
+        <td>${r.nombreCompleto}</td>
+        <td>${r.dx || '-'}</td>
+        <td><strong>${r.situacion}</strong></td>
+      </tr>
+    `).join('');
   }
 
-  function descargarPlantillaPHD() {
-    const plantilla = [{
-      'IPS DOMICILIARIA': 'SALUD DOMICILIARIA INTEGRAL S.A.S.',
-      'NIT': '900123456-1',
-      'REGIONAL': 'BUCARAMANGA',
-      'CIUDAD': 'BUCARAMANGA',
-      'FECHA INGRESO (D/M/A)': '20/11/2026',
-      'FECHA EGRESO (D/M/A)': '',
-      'DIAS ESTANCIA': 10,
-      'SITUACION': 'ACTIVO',
-      'TIPO DOC ID': 'CC',
-      'IDENTIFICACION': '91234567',
-      '1er. APELLIDO': 'GOMEZ',
-      '2o. APELLIDO': 'PEREZ',
-      'NOMBRE': 'CARLOS ALBERTO',
-      'EDAD MAYORES A 1 AÑO ( En años )': 68,
-      'EDAD MENORES A 1 AÑO (En dias)': '',
-      'GENERO': 'M',
-      'TIPO DE AFILIADO': 'COTIZANTE',
-      'CIE 10 DX INGRESO': 'J189',
-      'DIAGNOSTICO DE INGRESO': 'NEUMONIA BACTERIANA NO ESPECIFICADA',
-      'CIE 10 DX COMORBILIDAD': 'I10X',
-      'DIAGNOSTICO COMORBILIDAD': 'HIPERTENSION ESENCIAL',
-      'ORIGEN DE LA HOSPITALIZACION': 'HOSPITALIZACION',
-      'SEGUIMIENTO/PLAN DE MANEJO': 'COMPLETAR ESQUEMA ANTIBIOTICO IV EN CASA Y TERAPIA RESPIRATORIA',
-      'NOMBRE MEDICAMENTO PRINCIPAL QUE ORDENE EL TRATANTE': 'CEFTRIAXONA 1G',
-      'N° DE DOSIS DIA MEDICAMENTO PRINCIPAL': 2,
-      'NOMBRE DE MEDICAMENTO N°2': 'ACETILCISTEINA',
-      'N° DE DOSIS DIA DEL MEDICAMENTO N°2': 3,
-      'NOMBRE DEL MEDICAMENTO N°3': '',
-      'N° DE DOSIS DIA DE MEDICAMENTO N°3': '',
-      'TOTAL DOSIS MEDICAMENTO AL DIA': 5,
-      'ESPECIALIDAD MEDICO TRATANTE': 'MEDICINA INTERNA',
-      'IPS DE ORIGEN': 'CLINICA LOS COMUNEROS',
-      'ESTADO AL EGRESO': '',
-      'COPAGO SI / NO': 'NO',
-      'FORMA DE CAPTACION': 'ENLACE HOSPITALARIO',
-      'FECHA Y HORA DE PRESENTACION (D/M/A) (HORA MILITAR)': '20/11/2026 09:30',
-      'FECHA Y HORA DE VALORACION (D/M/A) (HORA MILITAR)': '20/11/2026 13:15',
-      'OPORTUNIDAD': 'SI'
-    }];
-    const ws = XLSX.utils.json_to_sheet(plantilla);
+  // Exportar la matriz diaria acumulada del mes en curso a Excel
+  function exportarMatrizExcel() {
+    const fechas = Object.keys(estadoMes.dias).sort();
+    if (!fechas.length) {
+      alert('No hay días cargados en el mes para exportar.');
+      return;
+    }
+
+    const regFiltro = document.getElementById('f-regional').value;
+    const ciuFiltro = document.getElementById('f-ciudad').value;
+    const mapaFilas = new Map();
+
+    fechas.forEach(fecha => {
+      (estadoMes.dias[fecha] || []).forEach(reg => {
+        if (regFiltro && reg.regional !== regFiltro) return;
+        if (ciuFiltro && reg.ciudad !== ciuFiltro) return;
+        const key = `${reg.ipsOrigen}|||${reg.ciudad}`;
+        if (!mapaFilas.has(key)) {
+          mapaFilas.set(key, { ipsOrigen: reg.ipsOrigen, ciudad: reg.ciudad, conteos: {}, total: 0 });
+        }
+        const item = mapaFilas.get(key);
+        item.conteos[fecha] = (item.conteos[fecha] || 0) + 1;
+        item.total += 1;
+      });
+    });
+
+    const filasOrdenadas = Array.from(mapaFilas.values()).sort((a, b) => b.total - a.total);
+    const dataExport = filasOrdenadas.map(f => {
+      const rowObj = {
+        'IPS de Origen (Institución Remitente)': f.ipsOrigen,
+        'Ciudad / Sede': f.ciudad
+      };
+      fechas.forEach(fecha => {
+        rowObj[formatearEtiquetaColumnaDia(fecha)] = f.conteos[fecha] || 0;
+      });
+      rowObj['Total Mes'] = f.total;
+      return rowObj;
+    });
+
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Censo_PHD');
-    XLSX.writeFile(wb, 'Plantilla_Censo_PHD_Sanitas.xlsx');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dataExport), 'Seguimiento_Diario_PHD');
+    XLSX.writeFile(wb, `Seguimiento_Diario_PHD_${estadoMes.mesClave}.xlsx`);
   }
 
-  function cargarDemoPHD() {
-    registrosPHD = [
-      {
-        ipsDom: 'SALUD DOMICILIARIA INTEGRAL S.A.S.', nit: '900123456-1', regional: 'BUCARAMANGA', ciudad: 'BUCARAMANGA',
-        fechaIng: '18/11/2026', fechaEgr: '-', dias: 12, situacion: 'ACTIVO', tipoDoc: 'CC', idPac: '91234567',
-        nombreCompleto: 'CARLOS ALBERTO GOMEZ PEREZ', edadTexto: '68 años', genero: 'M', tipoAfiliado: 'COTIZANTE',
-        cie10Ing: 'J189', dxIng: 'NEUMONIA BACTERIANA', cie10Com: 'I10X', dxCom: 'HIPERTENSION ARTERIAL',
-        origenHosp: 'HOSPITALIZACION', planManejo: 'Antibioticoterapia IV + Terapia respiratoria',
-        med1: 'CEFTRIAXONA 1G', dosis1: '2', med2: 'BROMURO DE IPRATROPIO', dosis2: '4', med3: '', dosis3: '', totalDosis: 6,
-        especialidad: 'MEDICINA INTERNA', ipsOrigen: 'CLÍNICA LOS COMUNEROS', estadoEgreso: '', copago: 'NO',
-        formaCaptacion: 'ENLACE HOSPITALARIO', fechaPres: '18/11/2026 08:40', fechaVal: '18/11/2026 12:10', oportunidad: 'SI'
-      },
-      {
-        ipsDom: 'CUIDADO EN CASA DEL NORTE IPS', nit: '804012987-3', regional: 'BUCARAMANGA', ciudad: 'CÚCUTA',
-        fechaIng: '22/11/2026', fechaEgr: '-', dias: 8, situacion: 'ACTIVO', tipoDoc: 'CC', idPac: '60345981',
-        nombreCompleto: 'MARIA FERNANDA QUINTERO ROJAS', edadTexto: '54 años', genero: 'F', tipoAfiliado: 'BENEFICIARIO',
-        cie10Ing: 'N390', dxIng: 'INFECCION DE VIAS URINARIAS BLEE', cie10Com: 'E119', dxCom: 'DIABETES MELLITUS TIPO 2',
-        origenHosp: 'URGENCIAS', planManejo: 'Ertapenem 1g IV cada 24 horas por 10 días',
-        med1: 'ERTAPENEM 1G', dosis1: '1', med2: '', dosis2: '', med3: '', dosis3: '', totalDosis: 1,
-        especialidad: 'INFECTOLOGIA', ipsOrigen: 'CLÍNICA SAN JOSÉ', estadoEgreso: '', copago: 'NO',
-        formaCaptacion: 'URGENCIAS DIRECTO', fechaPres: '22/11/2026 14:00', fechaVal: '22/11/2026 17:30', oportunidad: 'SI'
-      },
-      {
-        ipsDom: 'PHD METROPOLITANA BOGOTA', nit: '830098712-5', regional: 'BOGOTÁ', ciudad: 'BOGOTÁ D.C.',
-        fechaIng: '15/11/2026', fechaEgr: '29/11/2026', dias: 14, situacion: 'EGRESADO', tipoDoc: 'CC', idPac: '52418901',
-        nombreCompleto: 'ANA LUCIA CASTRO MENDEZ', edadTexto: '79 años', genero: 'F', tipoAfiliado: 'COTIZANTE',
-        cie10Ing: 'L031', dxIng: 'CELULITIS MIEMBRO INFERIOR', cie10Com: 'I500', dxCom: 'INSUFICIENCIA CARDIACA',
-        origenHosp: 'HOSPITALIZACION', planManejo: 'Curaciones avanzadas + Esquema antibiótico finalizado',
-        med1: 'OXACILINA 2G', dosis1: '4', med2: 'FUROSEMIDA 40MG', dosis2: '1', med3: '', dosis3: '', totalDosis: 5,
-        especialidad: 'MEDICINA FAMILIAR', ipsOrigen: 'CLÍNICA UNIVERSITARIA COLOMBIA', estadoEgreso: 'MEJORIA CLINICA', copago: 'SI',
-        formaCaptacion: 'ENLACE HOSPITALARIO', fechaPres: '15/11/2026 10:00', fechaVal: '15/11/2026 18:45', oportunidad: 'NO'
-      },
-      {
-        ipsDom: 'ATENCION DOMICILIARIA ANTIOQUIA', nit: '811045678-9', regional: 'MEDELLÍN', ciudad: 'MEDELLÍN',
-        fechaIng: '25/11/2026', fechaEgr: '-', dias: 5, situacion: 'ACTIVO', tipoDoc: 'CC', idPac: '43567890',
-        nombreCompleto: 'JORGE MARIO RESTREPO URIBE', edadTexto: '42 años', genero: 'M', tipoAfiliado: 'COTIZANTE',
-        cie10Ing: 'K810', dxIng: 'COLECISTITIS AGUDA POP', cie10Com: '', dxCom: '',
-        origenHosp: 'CIRUGIA', planManejo: 'Analgesia parenteral y vigilancia herida quirúrgica',
-        med1: 'DIPIRONA 1G', dosis1: '3', med2: 'OMEPRAZOL 40MG', dosis2: '1', med3: '', dosis3: '', totalDosis: 4,
-        especialidad: 'CIRUGIA GENERAL', ipsOrigen: 'CLÍNICA LAS VEGAS', estadoEgreso: '', copago: 'NO',
-        formaCaptacion: 'AMBULATORIO', fechaPres: '25/11/2026 11:15', fechaVal: '25/11/2026 14:20', oportunidad: 'SI'
+  // Demo con 3 días consecutivos del mes en curso
+  function cargarDemoMesCurso() {
+    const info = obtenerInfoMesActual();
+    const d1 = `${info.mesClave}-01`;
+    const d2 = `${info.mesClave}-02`;
+    const d3 = `${info.mesClave}-03`;
+
+    const crearLote = (fecha, pares) => {
+      const arr = [];
+      pares.forEach(([ips, ciu, cant]) => {
+        for (let i = 1; i <= cant; i++) {
+          arr.push({
+            fechaISO: fecha,
+            regional: 'BUCARAMANGA',
+            ciudad: ciu,
+            ipsOrigen: ips,
+            ipsDom: 'SALUD DOMICILIARIA INTEGRAL',
+            idPac: `CC-${Math.floor(10000000 + Math.random() * 89999999)}`,
+            nombreCompleto: `PACIENTE PHD ${i}`,
+            dx: 'J189 NEUMONIA BACTERIANA',
+            situacion: 'ACTIVO'
+          });
+        }
+      });
+      return arr;
+    };
+
+    estadoMes = {
+      mesClave: info.mesClave,
+      dias: {
+        [d1]: crearLote(d1, [
+          ['Clínica Santa Ana S.A.S.', 'Cúcuta', 13],
+          ['Clínica Ntra. Sra. de la Torcoroma', 'Ocaña', 12],
+          ['Clínica Bucaramanga', 'Bucaramanga', 6],
+          ['Los Comuneros Hosp. Universitario', 'Bucaramanga', 10],
+          ['Clínica Magdalena', 'Barrancabermeja', 3],
+          ['Fundación Cardiovascular de Colombia', 'Floridablanca', 2],
+          ['Hosp. Internacional de Colombia (HIC)', 'Piedecuesta/Buc.', 6]
+        ]),
+        [d2]: crearLote(d2, [
+          ['Clínica Santa Ana S.A.S.', 'Cúcuta', 17],
+          ['Clínica Ntra. Sra. de la Torcoroma', 'Ocaña', 9],
+          ['Clínica Bucaramanga', 'Bucaramanga', 9],
+          ['Los Comuneros Hosp. Universitario', 'Bucaramanga', 6],
+          ['Clínica Magdalena', 'Barrancabermeja', 6],
+          ['Fundación Cardiovascular de Colombia', 'Floridablanca', 2],
+          ['Hosp. Internacional de Colombia (HIC)', 'Piedecuesta/Buc.', 9]
+        ]),
+        [d3]: crearLote(d3, [
+          ['Clínica Santa Ana S.A.S.', 'Cúcuta', 23],
+          ['Clínica Ntra. Sra. de la Torcoroma', 'Ocaña', 9],
+          ['Clínica Bucaramanga', 'Bucaramanga', 9],
+          ['Los Comuneros Hosp. Universitario', 'Bucaramanga', 9],
+          ['Clínica Magdalena', 'Barrancabermeja', 8],
+          ['Fundación Cardiovascular de Colombia', 'Floridablanca', 5],
+          ['Hosp. Internacional de Colombia (HIC)', 'Piedecuesta/Buc.', 4]
+        ])
       }
-    ];
-    nombresArchivos = ['Censo_Diario_PHD_Demo.xlsx'];
-    document.getElementById('archivo-info').innerHTML = `Archivos cargados: <strong>Censo_Diario_PHD_Demo.xlsx</strong> (${registrosPHD.length} registros PHD)`;
-    inicializarSelectores();
-    actualizarVista();
-  }
+    };
 
-  function limpiarDatos() {
-    registrosPHD = [];
-    filtradosPHD = [];
-    nombresArchivos = [];
-    document.getElementById('archivo-info').innerText = 'Sin archivo cargado. Sube tu reporte diario PHD (.xlsx, .xls o .csv).';
-    inicializarSelectores();
-    actualizarVista();
+    guardarEstado();
+    actualizarSelectores();
+    renderTodo();
   }
 
   function cambiarTab(panelId, btn) {
@@ -1297,15 +1000,16 @@
     if (btn) btn.classList.add('active');
   }
 
-  // Drag & Drop en zona de carga
   const dz = document.getElementById('drop-zone');
   dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
   dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
   dz.addEventListener('drop', e => {
     e.preventDefault();
     dz.classList.remove('dragover');
-    procesarArchivosPHD(e.dataTransfer.files);
+    procesarArchivosDiarios(e.dataTransfer.files);
   });
+
+  inicializarApp();
 </script>
 
 </body>
