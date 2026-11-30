@@ -145,7 +145,7 @@
       font-size: 12.5px;
       font-weight: 600;
     }
-    input[type="date"], select, input[type="text"] {
+    input[type="date"] {
       padding: 6px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
@@ -198,17 +198,21 @@
     }
     .day-chip button:hover { color: #b91c1c; }
 
-    /* FILTROS */
+    /* FILTROS SEPARADOS CON ANCHO CONTROLADO */
     .filter-bar {
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px 16px;
+      padding: 14px 16px;
       margin-bottom: 16px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
       align-items: end;
+    }
+    .fg {
+      min-width: 0;
+      width: 100%;
     }
     .fg label {
       display: block;
@@ -216,7 +220,21 @@
       font-weight: 700;
       text-transform: uppercase;
       color: var(--text-muted);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fg select, .fg input[type="text"] {
+      width: 100%;
+      min-width: 0;
+      display: block;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--text-main);
     }
 
     /* TARJETAS KPI PARA PESTAÑA ORIGEN DE LA HOSPITALIZACIÓN */
@@ -409,34 +427,34 @@
   <!-- FILTROS POR REGIONAL, CIUDAD, ORIGEN E IPS -->
   <div class="filter-bar">
     <div class="fg">
-      <label>1. Regional</label>
+      <label for="f-regional">1. Regional</label>
       <select id="f-regional" onchange="onRegionalChange()">
         <option value="">Todas las Regionales</option>
       </select>
     </div>
     <div class="fg">
-      <label>2. Ciudad / Sede</label>
+      <label for="f-ciudad">2. Ciudad / Sede</label>
       <select id="f-ciudad" onchange="renderTodo()">
         <option value="">Todas las Ciudades</option>
       </select>
     </div>
     <div class="fg">
-      <label>3. Origen de la Hospitalización</label>
+      <label for="f-origen">3. Origen de la Hospitalización</label>
       <select id="f-origen" onchange="renderTodo()">
         <option value="">Todos los Orígenes</option>
       </select>
     </div>
     <div class="fg">
-      <label>4. Filtrar por Día (Pestaña 3)</label>
+      <label for="f-dia">4. Filtrar por Día (Pestaña 3)</label>
       <select id="f-dia" onchange="renderTablaPacientes()">
         <option value="">Todos los días del mes</option>
       </select>
     </div>
     <div class="fg">
-      <label>Buscar IPS, Ciudad o Paciente</label>
-      <input type="text" id="f-buscar" placeholder="Ej. Urgencias, Hospitalización, Santa Ana..." oninput="renderTodo()">
+      <label for="f-buscar">5. Buscar IPS, Ciudad o Paciente</label>
+      <input type="text" id="f-buscar" placeholder="Ej. Urgencias, Santa Ana..." oninput="renderTodo()">
     </div>
-    <div>
+    <div class="fg">
       <button class="btn-outline" style="width:100%;" onclick="limpiarFiltros()">Limpiar Filtros</button>
     </div>
   </div>
@@ -828,7 +846,6 @@
     `).join('');
   }
 
-  // Pestaña 1: Matriz Diaria por IPS de Origen
   function renderMatrizDiaria() {
     const tabla = document.getElementById('tabla-matriz-diaria');
     const fechas = Object.keys(estadoMes.dias).sort();
@@ -930,7 +947,6 @@
     tabla.innerHTML = theadHtml + `<tbody>${tbodyRows}${filaTotalHtml}</tbody>`;
   }
 
-  // Pestaña 2: Origen de la Hospitalización (Tarjetas + Matriz Diaria por Origen + Matriz IPS vs Origen)
   function renderPestanaOrigen() {
     const fechas = Object.keys(estadoMes.dias).sort();
     const regFiltro = document.getElementById('f-regional').value;
@@ -949,7 +965,6 @@
       return;
     }
 
-    // Filtrar base respetando Regional, Ciudad y Búsqueda (pero mostrando todos los orígenes en las tarjetas)
     let registrosBase = [];
     fechas.forEach(f => {
       (estadoMes.dias[f] || []).forEach(r => {
@@ -963,7 +978,6 @@
     const totalBase = registrosBase.length;
     const origenesUnicos = [...new Set(registrosBase.map(r => r.origenHosp))].sort();
 
-    // 1. Renderizar Tarjetas de Origen de la Hospitalización
     cardsCont.innerHTML = origenesUnicos.map(ori => {
       const cant = registrosBase.filter(r => r.origenHosp === ori).length;
       const pct = totalBase ? ((cant / totalBase) * 100).toFixed(1) : '0.0';
@@ -977,7 +991,6 @@
       `;
     }).join('');
 
-    // 2. Matriz Diaria por Origen de la Hospitalización
     const mapaOrigen = new Map();
     registrosBase.forEach(r => {
       if (oriFiltro && r.origenHosp !== oriFiltro) return;
@@ -1032,7 +1045,6 @@
       </tbody>
     `;
 
-    // 3. Tabla cruzada: IPS de Origen vs Origen de la Hospitalización
     const mapaIpsOrigen = new Map();
     registrosBase.forEach(r => {
       if (oriFiltro && r.origenHosp !== oriFiltro) return;
@@ -1131,7 +1143,6 @@
     const ciuFiltro = document.getElementById('f-ciudad').value;
     const oriFiltro = document.getElementById('f-origen').value;
 
-    // Hoja 1: Matriz IPS de Origen
     const mapaFilas = new Map();
     const mapaOrigen = new Map();
 
