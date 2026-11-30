@@ -46,7 +46,7 @@
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 18px;
+      font-size: 16px;
     }
     .brand h1 { margin: 0; font-size: 17px; font-weight: 700; }
     .brand p { margin: 2px 0 0; font-size: 12px; color: #9fb7d1; }
@@ -74,8 +74,6 @@
     .btn-blue:hover { background: #005ba6; }
     .btn-teal { background: var(--sanitas-teal); color: #fff; }
     .btn-teal:hover { background: #007d60; }
-    .btn-dark { background: #1e3a5f; color: #fff; border: 1px solid #355c8c; }
-    .btn-dark:hover { background: #274b7a; }
     .btn-outline { background: #fff; color: var(--navy-dark); border: 1px solid #cbd5e1; }
     .btn-outline:hover { background: #f1f5f9; }
     .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
@@ -208,7 +206,7 @@
       padding: 12px 16px;
       margin-bottom: 16px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 12px;
       align-items: end;
     }
@@ -221,13 +219,37 @@
       margin-bottom: 4px;
     }
 
-    /* TABLA MATRIZ DIARIA ESTILO REPORTE (ENCABEZADO AMARILLO Y TOTAL REGIONAL) */
+    /* TARJETAS KPI PARA PESTAÑA ORIGEN DE LA HOSPITALIZACIÓN */
+    .origen-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .origen-card {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid var(--sanitas-blue);
+      border-radius: 10px;
+      padding: 12px 15px;
+      cursor: pointer;
+      transition: 0.15s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .origen-card:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
+    .origen-card.selected { background: #eff6ff; border-color: var(--sanitas-blue); border-width: 2px; }
+    .origen-card-title { font-size: 11.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
+    .origen-card-val { font-size: 24px; font-weight: 800; color: var(--navy-dark); margin: 4px 0 2px; }
+    .origen-card-sub { font-size: 11.5px; color: var(--sanitas-teal); font-weight: 700; }
+
+    /* TABLA MATRIZ DIARIA ESTILO REPORTE */
     .matrix-card {
       background: #fff;
       border: 1px solid #94a3b8;
       border-radius: 8px;
       overflow: hidden;
       box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      margin-bottom: 18px;
     }
     .matrix-scroll { overflow-x: auto; }
     table.daily-matrix {
@@ -292,7 +314,7 @@
     .zero-val { color: #94a3b8; }
     .pos-val { font-weight: 700; color: #0f172a; }
 
-    /* TABLA DETALLE DE PACIENTES DEL DÍA SELECCIONADO */
+    /* TABLA DETALLE DE PACIENTES */
     .detail-card {
       background: #fff;
       border: 1px solid var(--border);
@@ -315,6 +337,15 @@
       padding: 8px 10px;
       border-bottom: 1px solid #e2e8f0;
     }
+    .badge-origen {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
   </style>
 </head>
 <body>
@@ -324,20 +355,21 @@
     <div class="brand-icon">PHD</div>
     <div>
       <h1>Seguimiento Diario PHD — Mes en Curso</h1>
-      <p>Acumulado Diario por IPS de Origen (Institución Remitente) y Ciudad · Sin Variabilidad</p>
+      <p>Acumulado Diario por IPS de Origen, Ciudad y Origen de la Hospitalización · Sin Variabilidad</p>
     </div>
   </div>
   <div class="header-actions">
     <span class="pill-local">● Guardado Automático Local</span>
     <button class="btn-outline" onclick="cargarDemoMesCurso()">Cargar Demo Mes en Curso</button>
-    <button class="btn-teal" onclick="exportarMatrizExcel()">Exportar Matriz Mensual (.xlsx)</button>
+    <button class="btn-teal" onclick="exportarMatrizExcel()">Exportar Excel Mensual (.xlsx)</button>
     <button class="btn-danger" onclick="reiniciarMes()">Reiniciar Mes</button>
   </div>
 </header>
 
 <nav class="tabs-bar">
-  <button class="tab-btn active" onclick="cambiarTab('panel-matriz', this)">1. Matriz Diaria Acumulada (Mes en Curso)</button>
-  <button class="tab-btn" onclick="cambiarTab('panel-pacientes', this)">2. Listado de Pacientes Cargados (<span id="count-pac">0</span>)</button>
+  <button class="tab-btn active" onclick="cambiarTab('panel-matriz', this)">1. Matriz Diaria por IPS de Origen</button>
+  <button class="tab-btn" onclick="cambiarTab('panel-origen', this)">2. Origen de la Hospitalización</button>
+  <button class="tab-btn" onclick="cambiarTab('panel-pacientes', this)">3. Listado de Pacientes Cargados (<span id="count-pac">0</span>)</button>
 </nav>
 
 <div class="container">
@@ -360,8 +392,8 @@
 
     <div class="drop-area" id="drop-zone" onclick="document.getElementById('file-phd-diario').click()">
       <h3>Subir Archivo Diario PHD (Excel .xlsx, .xls o .csv)</h3>
-      <p>Selecciona el archivo de hoy (o arrástralo aquí). Se extraerá el conteo por <strong>IPS de Origen (Institución Remitente)</strong> y <strong>Ciudad / Sede</strong>.<br>
-      <small>Si el archivo tiene la fecha en el nombre (ej. <code>PHD_28_11_2026.xlsx</code>) o en <code>FECHA INGRESO</code>, la detecta automáticamente o usa la fecha seleccionada arriba.</small></p>
+      <p>Selecciona el archivo de hoy (o arrástralo aquí). Se extraerá el conteo por <strong>IPS de Origen</strong>, <strong>Ciudad / Sede</strong> y <strong>Origen de la Hospitalización</strong>.<br>
+      <small>Reconoce automáticamente: <code>IPS DE ORIGEN</code>, <code>CIUDAD</code>, <code>REGIONAL</code>, <code>ORIGEN DE LA HOSPITALIZACION</code>, <code>FORMA DE CAPTACION</code>, <code>IPS DOMICILIARIA</code> y <code>SITUACION</code>.</small></p>
       <button type="button" class="btn-blue">Seleccionar Archivo Excel del Día</button>
       <input type="file" id="file-phd-diario" accept=".xlsx,.xls,.csv" multiple style="display:none" onchange="procesarArchivosDiarios(this.files)">
     </div>
@@ -374,7 +406,7 @@
     </div>
   </div>
 
-  <!-- FILTROS POR REGIONAL, CIUDAD E IPS -->
+  <!-- FILTROS POR REGIONAL, CIUDAD, ORIGEN E IPS -->
   <div class="filter-bar">
     <div class="fg">
       <label>1. Regional</label>
@@ -389,14 +421,20 @@
       </select>
     </div>
     <div class="fg">
-      <label>3. Filtrar por Día Específico (Pestaña 2)</label>
+      <label>3. Origen de la Hospitalización</label>
+      <select id="f-origen" onchange="renderTodo()">
+        <option value="">Todos los Orígenes</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label>4. Filtrar por Día (Pestaña 3)</label>
       <select id="f-dia" onchange="renderTablaPacientes()">
         <option value="">Todos los días del mes</option>
       </select>
     </div>
     <div class="fg">
-      <label>Buscar IPS de Origen o Ciudad</label>
-      <input type="text" id="f-buscar" placeholder="Ej. Santa Ana, Comuneros, Cúcuta..." oninput="renderTodo()">
+      <label>Buscar IPS, Ciudad o Paciente</label>
+      <input type="text" id="f-buscar" placeholder="Ej. Urgencias, Hospitalización, Santa Ana..." oninput="renderTodo()">
     </div>
     <div>
       <button class="btn-outline" style="width:100%;" onclick="limpiarFiltros()">Limpiar Filtros</button>
@@ -404,7 +442,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PESTAÑA 1: MATRIZ DIARIA ACUMULADA (SIN VARIABILIDAD)                 -->
+  <!-- PESTAÑA 1: MATRIZ DIARIA ACUMULADA POR IPS DE ORIGEN                  -->
   <!-- ===================================================================== -->
   <div id="panel-matriz" class="tab-panel active">
     <div class="matrix-card">
@@ -421,7 +459,7 @@
           <tbody>
             <tr>
               <td colspan="4" style="padding:28px; color:#64748b; text-align:center;">
-                Sube el archivo Excel del primer día del mes (o pulsa <strong>"Cargar Demo Mes en Curso"</strong>) para construir la tabla diaria.
+                Sube el archivo Excel del día en curso (o pulsa <strong>"Cargar Demo Mes en Curso"</strong>) para construir la matriz diaria.
               </td>
             </tr>
           </tbody>
@@ -431,7 +469,57 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PESTAÑA 2: DETALLE DE PACIENTES DEL MES EN CURSO                      -->
+  <!-- PESTAÑA 2: ORIGEN DE LA HOSPITALIZACIÓN (RESUMEN DIARIO Y POR IPS)    -->
+  <!-- ===================================================================== -->
+  <div id="panel-origen" class="tab-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:15px; color:var(--navy-dark);">Distribución por Origen de la Hospitalización (Haz clic en una tarjeta para filtrar)</h3>
+    </div>
+    <div class="origen-cards-grid" id="cards-origen-hosp"></div>
+
+    <div class="matrix-card">
+      <div class="matrix-scroll">
+        <table class="daily-matrix" id="tabla-matriz-origen">
+          <thead>
+            <tr>
+              <th class="col-left">Origen de la Hospitalización</th>
+              <th>Sin días cargados</th>
+              <th>Total Mes</th>
+              <th>% Participación</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="4" style="padding:24px; text-align:center; color:#64748b;">Carga archivos diarios para visualizar el comportamiento por Origen de la Hospitalización.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="matrix-card">
+      <div class="matrix-scroll">
+        <table class="daily-matrix" id="tabla-origen-por-ips">
+          <thead>
+            <tr>
+              <th class="col-left">IPS de Origen (Institución Remitente)</th>
+              <th class="col-city">Ciudad / Sede</th>
+              <th>Desglose por Origen de la Hospitalización</th>
+              <th>Total Mes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="4" style="padding:24px; text-align:center; color:#64748b;">Sin datos cargados.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PESTAÑA 3: DETALLE DE PACIENTES DEL MES EN CURSO                      -->
   <!-- ===================================================================== -->
   <div id="panel-pacientes" class="tab-panel">
     <div class="detail-card">
@@ -442,6 +530,7 @@
               <th>Día Carga</th>
               <th>Regional</th>
               <th>Ciudad / Sede</th>
+              <th>Origen Hospitalización</th>
               <th>IPS de Origen (Remitente)</th>
               <th>IPS Domiciliaria PHD</th>
               <th>Identificación</th>
@@ -451,7 +540,7 @@
             </tr>
           </thead>
           <tbody id="tbody-pacientes">
-            <tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">No hay pacientes cargados en el mes.</td></tr>
+            <tr><td colspan="10" style="text-align:center; padding:24px; color:#64748b;">No hay pacientes cargados en el mes.</td></tr>
           </tbody>
         </table>
       </div>
@@ -462,15 +551,13 @@
 
 <script>
   const MESES_ES = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
-  const STORAGE_KEY = 'phd_seguimiento_diario_mes_v1';
+  const STORAGE_KEY = 'phd_seguimiento_diario_mes_v2';
 
-  // Estructura guardada: { mesClave: "2026-11", dias: { "2026-11-01": [ { regional, ciudad, ipsOrigen, ipsDom, idPac, nombre, dx, situacion } ] } }
   let estadoMes = {
     mesClave: '',
     dias: {}
   };
 
-  // Inicializar fecha actual y mes en curso
   function obtenerInfoMesActual() {
     const hoy = new Date();
     const yyyy = hoy.getFullYear();
@@ -537,29 +624,18 @@
     return '';
   }
 
-  // Intenta extraer la fecha del nombre del archivo (ej. "PHD_25_11_2026.xlsx" o "2026-11-25")
   function detectarFechaArchivo(nombreArchivo, fechaFallbackISO) {
     const info = obtenerInfoMesActual();
-    // Buscar YYYY-MM-DD o YYYY_MM_DD
     let m = nombreArchivo.match(/(20\d{2})[\-_](\d{1,2})[\-_](\d{1,2})/);
-    if (m) {
-      return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
-    }
-    // Buscar DD-MM-YYYY o DD_MM_YYYY
+    if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
     m = nombreArchivo.match(/(\d{1,2})[\-_](\d{1,2})[\-_](20\d{2})/);
-    if (m) {
-      return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-    }
-    // Buscar "DIA 15" o "15 NOV"
+    if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
     m = nombreArchivo.toUpperCase().match(/\b([0-2]?\d|3[01])\s*(NOV|NOVIEMBRE|DIC|DICIEMBRE|ENE|ENERO|FEB|FEBRERO|MAR|MARZO|ABR|ABRIL|MAY|MAYO|JUN|JUNIO|JUL|JULIO|AGO|AGOSTO|SEP|SEPTIEMBRE|OCT|OCTUBRE)\b/);
-    if (m) {
-      return `${info.mesClave}-${m[1].padStart(2, '0')}`;
-    }
+    if (m) return `${info.mesClave}-${m[1].padStart(2, '0')}`;
     return fechaFallbackISO;
   }
 
   function formatearEtiquetaColumnaDia(fechaISO) {
-    // Convierte "2026-11-05" -> "05 Nov"
     const [yyyy, mm, dd] = fechaISO.split('-');
     const mesCorto = MESES_ES[Number(mm) - 1]?.slice(0, 3) || mm;
     return `${dd} ${mesCorto.charAt(0) + mesCorto.slice(1).toLowerCase()}`;
@@ -578,7 +654,6 @@
         ? fechaInput
         : detectarFechaArchivo(file.name, fechaInput);
 
-      // Validar estricto: SOLO del mes en curso
       if (!fechaDetectada.startsWith(infoMes.mesClave)) {
         archivosRechazados.push(`${file.name} (${fechaDetectada})`);
         continue;
@@ -615,6 +690,7 @@
 
           const regional = (getCol(row, ['regional']) || 'BUCARAMANGA').toUpperCase();
           const ciudad = (getCol(row, ['ciudad', 'municipio', 'sede']) || 'Sin Ciudad').toUpperCase();
+          const origenHosp = (getCol(row, ['origendelahospitalizacion', 'origenhospitalizacion', 'origen']) || 'NO ESPECIFICADO').toUpperCase();
           const ap1 = getCol(row, ['1erapellido', 'primerapellido', 'apellidos']);
           const ap2 = getCol(row, ['2oapellido', 'segundoapellido']);
           const nombreCompleto = `${nombre} ${ap1} ${ap2}`.replace(/\s+/g, ' ').trim() || 'Paciente PHD';
@@ -625,6 +701,7 @@
             fechaISO: fechaDetectada,
             regional,
             ciudad,
+            origenHosp,
             ipsOrigen: ipsOrigen || ipsDom || 'IPS Origen No Especificada',
             ipsDom: ipsDom || '-',
             idPac: idPac || `REG-${idx + 1}`,
@@ -648,7 +725,6 @@
     if (archivosRechazados.length > 0) {
       alert(`Se omitieron archivos fuera del mes en curso (${infoMes.nombreMesAnio}):\n- ${archivosRechazados.join('\n- ')}`);
     } else if (diasActualizados > 0) {
-      // Avanzar automáticamente el selector de fecha al día siguiente para facilitar cargas consecutivas
       const partes = fechaInput.split('-').map(Number);
       const sigDia = new Date(partes[0], partes[1] - 1, partes[2] + 1);
       const sigISO = `${sigDia.getFullYear()}-${String(sigDia.getMonth() + 1).padStart(2, '0')}-${String(sigDia.getDate()).padStart(2, '0')}`;
@@ -685,12 +761,20 @@
 
   function actualizarSelectores() {
     const todos = obtenerTodosRegistrosMes();
+
     const selReg = document.getElementById('f-regional');
     const regActual = selReg.value;
     const regs = [...new Set(todos.map(r => r.regional))].sort();
     selReg.innerHTML = '<option value="">Todas las Regionales</option>' +
       regs.map(r => `<option value="${r}">${r}</option>`).join('');
     if (regs.includes(regActual)) selReg.value = regActual;
+
+    const selOri = document.getElementById('f-origen');
+    const oriActual = selOri.value;
+    const origenes = [...new Set(todos.map(r => r.origenHosp))].sort();
+    selOri.innerHTML = '<option value="">Todos los Orígenes</option>' +
+      origenes.map(o => `<option value="${o}">${o}</option>`).join('');
+    if (origenes.includes(oriActual)) selOri.value = oriActual;
 
     const selDia = document.getElementById('f-dia');
     const diaActual = selDia.value;
@@ -716,6 +800,7 @@
   function limpiarFiltros() {
     document.getElementById('f-regional').value = '';
     onRegionalChange(false);
+    document.getElementById('f-origen').value = '';
     document.getElementById('f-dia').value = '';
     document.getElementById('f-buscar').value = '';
     renderTodo();
@@ -724,6 +809,7 @@
   function renderTodo() {
     renderChipsDias();
     renderMatrizDiaria();
+    renderPestanaOrigen();
     renderTablaPacientes();
   }
 
@@ -742,12 +828,13 @@
     `).join('');
   }
 
-  // Construye la tabla diaria acumulada sin variabilidad (IPS de Origen | Ciudad / Sede | Día 1 | Día 2 ... | Total Mes)
+  // Pestaña 1: Matriz Diaria por IPS de Origen
   function renderMatrizDiaria() {
     const tabla = document.getElementById('tabla-matriz-diaria');
     const fechas = Object.keys(estadoMes.dias).sort();
     const regFiltro = document.getElementById('f-regional').value;
     const ciuFiltro = document.getElementById('f-ciudad').value;
+    const oriFiltro = document.getElementById('f-origen').value;
     const q = document.getElementById('f-buscar').value.toLowerCase().trim();
 
     if (!fechas.length) {
@@ -766,7 +853,6 @@
       return;
     }
 
-    // Agrupar filas únicas por (IPS de Origen + Ciudad)
     const mapaFilas = new Map();
 
     fechas.forEach(fecha => {
@@ -774,7 +860,8 @@
       listaDia.forEach(reg => {
         if (regFiltro && reg.regional !== regFiltro) return;
         if (ciuFiltro && reg.ciudad !== ciuFiltro) return;
-        if (q && !`${reg.ipsOrigen} ${reg.ciudad} ${reg.regional}`.toLowerCase().includes(q)) return;
+        if (oriFiltro && reg.origenHosp !== oriFiltro) return;
+        if (q && !`${reg.ipsOrigen} ${reg.ciudad} ${reg.regional} ${reg.origenHosp}`.toLowerCase().includes(q)) return;
 
         const key = `${reg.ipsOrigen}|||${reg.ciudad}`;
         if (!mapaFilas.has(key)) {
@@ -791,10 +878,8 @@
       });
     });
 
-    // Ordenar filas de mayor a menor Total Mes (igual que la tabla de referencia)
     const filas = Array.from(mapaFilas.values()).sort((a, b) => b.totalMes - a.totalMes || a.ipsOrigen.localeCompare(b.ipsOrigen));
 
-    // Encabezado Amarillo sin variabilidad
     let theadHtml = `
       <thead>
         <tr>
@@ -810,7 +895,6 @@
       return;
     }
 
-    // Totales verticales por cada día y total general del mes
     const totalesPorDia = {};
     fechas.forEach(f => totalesPorDia[f] = 0);
     let granTotalMes = 0;
@@ -846,10 +930,160 @@
     tabla.innerHTML = theadHtml + `<tbody>${tbodyRows}${filaTotalHtml}</tbody>`;
   }
 
+  // Pestaña 2: Origen de la Hospitalización (Tarjetas + Matriz Diaria por Origen + Matriz IPS vs Origen)
+  function renderPestanaOrigen() {
+    const fechas = Object.keys(estadoMes.dias).sort();
+    const regFiltro = document.getElementById('f-regional').value;
+    const ciuFiltro = document.getElementById('f-ciudad').value;
+    const oriFiltro = document.getElementById('f-origen').value;
+    const q = document.getElementById('f-buscar').value.toLowerCase().trim();
+
+    const cardsCont = document.getElementById('cards-origen-hosp');
+    const tablaMatrizOrigen = document.getElementById('tabla-matriz-origen');
+    const tablaOrigenIps = document.getElementById('tabla-origen-por-ips');
+
+    if (!fechas.length) {
+      cardsCont.innerHTML = '';
+      tablaMatrizOrigen.innerHTML = `<thead><tr><th class="col-left">Origen de la Hospitalización</th><th>Sin días cargados</th><th>Total Mes</th></tr></thead><tbody><tr><td colspan="3" style="padding:24px; text-align:center; color:#64748b;">Carga archivos diarios para visualizar el comportamiento por Origen de la Hospitalización.</td></tr></tbody>`;
+      tablaOrigenIps.innerHTML = '';
+      return;
+    }
+
+    // Filtrar base respetando Regional, Ciudad y Búsqueda (pero mostrando todos los orígenes en las tarjetas)
+    let registrosBase = [];
+    fechas.forEach(f => {
+      (estadoMes.dias[f] || []).forEach(r => {
+        if (regFiltro && r.regional !== regFiltro) return;
+        if (ciuFiltro && r.ciudad !== ciuFiltro) return;
+        if (q && !`${r.ipsOrigen} ${r.ciudad} ${r.regional} ${r.origenHosp}`.toLowerCase().includes(q)) return;
+        registrosBase.push(r);
+      });
+    });
+
+    const totalBase = registrosBase.length;
+    const origenesUnicos = [...new Set(registrosBase.map(r => r.origenHosp))].sort();
+
+    // 1. Renderizar Tarjetas de Origen de la Hospitalización
+    cardsCont.innerHTML = origenesUnicos.map(ori => {
+      const cant = registrosBase.filter(r => r.origenHosp === ori).length;
+      const pct = totalBase ? ((cant / totalBase) * 100).toFixed(1) : '0.0';
+      const oriEsc = ori.replace(/'/g, "\\'");
+      return `
+        <div class="origen-card ${oriFiltro === ori ? 'selected' : ''}" onclick="toggleOrigenCard('${oriEsc}')">
+          <div class="origen-card-title">${ori}</div>
+          <div class="origen-card-val">${cant}</div>
+          <div class="origen-card-sub">${pct}% del total del mes</div>
+        </div>
+      `;
+    }).join('');
+
+    // 2. Matriz Diaria por Origen de la Hospitalización
+    const mapaOrigen = new Map();
+    registrosBase.forEach(r => {
+      if (oriFiltro && r.origenHosp !== oriFiltro) return;
+      if (!mapaOrigen.has(r.origenHosp)) {
+        mapaOrigen.set(r.origenHosp, { origen: r.origenHosp, conteos: {}, total: 0 });
+      }
+      const item = mapaOrigen.get(r.origenHosp);
+      item.conteos[r.fechaISO] = (item.conteos[r.fechaISO] || 0) + 1;
+      item.total += 1;
+    });
+
+    const filasOrigen = Array.from(mapaOrigen.values()).sort((a, b) => b.total - a.total);
+    const totDiasOrigen = {};
+    fechas.forEach(f => totDiasOrigen[f] = 0);
+    let granTotalOrigen = 0;
+
+    const rowsOrigenHtml = filasOrigen.map(fOri => {
+      granTotalOrigen += fOri.total;
+      const tds = fechas.map(f => {
+        const v = fOri.conteos[f] || 0;
+        totDiasOrigen[f] += v;
+        return `<td class="${v > 0 ? 'pos-val' : 'zero-val'}">${v}</td>`;
+      }).join('');
+      const pct = totalBase ? ((fOri.total / totalBase) * 100).toFixed(1) + '%' : '0%';
+      return `
+        <tr>
+          <td class="col-ips">${fOri.origen}</td>
+          ${tds}
+          <td class="col-total-row">${fOri.total}</td>
+          <td style="font-weight:700; color:#0369a1;">${pct}</td>
+        </tr>
+      `;
+    }).join('');
+
+    tablaMatrizOrigen.innerHTML = `
+      <thead>
+        <tr>
+          <th class="col-left">Origen de la Hospitalización</th>
+          ${fechas.map(f => `<th>${formatearEtiquetaColumnaDia(f)}</th>`).join('')}
+          <th>Total Mes</th>
+          <th>Participación</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsOrigenHtml}
+        <tr class="total-footer">
+          <td class="col-ips" style="background:#e2e8f0;">TOTAL ORIGEN HOSPITALIZACIÓN</td>
+          ${fechas.map(f => `<td>${totDiasOrigen[f]}</td>`).join('')}
+          <td>${granTotalOrigen}</td>
+          <td>100%</td>
+        </tr>
+      </tbody>
+    `;
+
+    // 3. Tabla cruzada: IPS de Origen vs Origen de la Hospitalización
+    const mapaIpsOrigen = new Map();
+    registrosBase.forEach(r => {
+      if (oriFiltro && r.origenHosp !== oriFiltro) return;
+      const key = `${r.ipsOrigen}|||${r.ciudad}`;
+      if (!mapaIpsOrigen.has(key)) {
+        mapaIpsOrigen.set(key, { ips: r.ipsOrigen, ciudad: r.ciudad, porOrigen: {}, total: 0 });
+      }
+      const item = mapaIpsOrigen.get(key);
+      item.porOrigen[r.origenHosp] = (item.porOrigen[r.origenHosp] || 0) + 1;
+      item.total += 1;
+    });
+
+    const filasIpsOrigen = Array.from(mapaIpsOrigen.values()).sort((a, b) => b.total - a.total);
+    const columnasOrigen = oriFiltro ? [oriFiltro] : origenesUnicos;
+
+    tablaOrigenIps.innerHTML = `
+      <thead>
+        <tr>
+          <th class="col-left">IPS de Origen (Institución Remitente)</th>
+          <th class="col-city">Ciudad / Sede</th>
+          ${columnasOrigen.map(o => `<th>${o}</th>`).join('')}
+          <th>Total Mes</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${filasIpsOrigen.map(f => `
+          <tr>
+            <td class="col-ips">${f.ips}</td>
+            <td class="col-city">${f.ciudad}</td>
+            ${columnasOrigen.map(o => {
+              const v = f.porOrigen[o] || 0;
+              return `<td class="${v > 0 ? 'pos-val' : 'zero-val'}">${v}</td>`;
+            }).join('')}
+            <td class="col-total-row">${f.total}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    `;
+  }
+
+  function toggleOrigenCard(ori) {
+    const sel = document.getElementById('f-origen');
+    sel.value = (sel.value === ori) ? '' : ori;
+    renderTodo();
+  }
+
   function renderTablaPacientes() {
     const tbody = document.getElementById('tbody-pacientes');
     const regFiltro = document.getElementById('f-regional').value;
     const ciuFiltro = document.getElementById('f-ciudad').value;
+    const oriFiltro = document.getElementById('f-origen').value;
     const diaFiltro = document.getElementById('f-dia').value;
     const q = document.getElementById('f-buscar').value.toLowerCase().trim();
 
@@ -857,15 +1091,16 @@
     const filtrados = todos.filter(r => {
       if (regFiltro && r.regional !== regFiltro) return false;
       if (ciuFiltro && r.ciudad !== ciuFiltro) return false;
+      if (oriFiltro && r.origenHosp !== oriFiltro) return false;
       if (diaFiltro && r.fechaISO !== diaFiltro) return false;
-      if (q && !`${r.ipsOrigen} ${r.ciudad} ${r.idPac} ${r.nombreCompleto} ${r.dx}`.toLowerCase().includes(q)) return false;
+      if (q && !`${r.ipsOrigen} ${r.ciudad} ${r.origenHosp} ${r.idPac} ${r.nombreCompleto} ${r.dx}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
     document.getElementById('count-pac').innerText = filtrados.length;
 
     if (!filtrados.length) {
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">No hay pacientes para mostrar.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:24px; color:#64748b;">No hay pacientes para mostrar.</td></tr>';
       return;
     }
 
@@ -874,6 +1109,7 @@
         <td><strong>${formatearEtiquetaColumnaDia(r.fechaISO)}</strong></td>
         <td>${r.regional}</td>
         <td>${r.ciudad}</td>
+        <td><span class="badge-origen">${r.origenHosp}</span></td>
         <td><strong>${r.ipsOrigen}</strong></td>
         <td>${r.ipsDom}</td>
         <td>${r.idPac}</td>
@@ -884,7 +1120,6 @@
     `).join('');
   }
 
-  // Exportar la matriz diaria acumulada del mes en curso a Excel
   function exportarMatrizExcel() {
     const fechas = Object.keys(estadoMes.dias).sort();
     if (!fechas.length) {
@@ -894,46 +1129,62 @@
 
     const regFiltro = document.getElementById('f-regional').value;
     const ciuFiltro = document.getElementById('f-ciudad').value;
+    const oriFiltro = document.getElementById('f-origen').value;
+
+    // Hoja 1: Matriz IPS de Origen
     const mapaFilas = new Map();
+    const mapaOrigen = new Map();
 
     fechas.forEach(fecha => {
       (estadoMes.dias[fecha] || []).forEach(reg => {
         if (regFiltro && reg.regional !== regFiltro) return;
         if (ciuFiltro && reg.ciudad !== ciuFiltro) return;
-        const key = `${reg.ipsOrigen}|||${reg.ciudad}`;
-        if (!mapaFilas.has(key)) {
-          mapaFilas.set(key, { ipsOrigen: reg.ipsOrigen, ciudad: reg.ciudad, conteos: {}, total: 0 });
+        if (oriFiltro && reg.origenHosp !== oriFiltro) return;
+
+        const keyIps = `${reg.ipsOrigen}|||${reg.ciudad}`;
+        if (!mapaFilas.has(keyIps)) {
+          mapaFilas.set(keyIps, { ipsOrigen: reg.ipsOrigen, ciudad: reg.ciudad, conteos: {}, total: 0 });
         }
-        const item = mapaFilas.get(key);
-        item.conteos[fecha] = (item.conteos[fecha] || 0) + 1;
-        item.total += 1;
+        const itemIps = mapaFilas.get(keyIps);
+        itemIps.conteos[fecha] = (itemIps.conteos[fecha] || 0) + 1;
+        itemIps.total += 1;
+
+        if (!mapaOrigen.has(reg.origenHosp)) {
+          mapaOrigen.set(reg.origenHosp, { origen: reg.origenHosp, conteos: {}, total: 0 });
+        }
+        const itemOri = mapaOrigen.get(reg.origenHosp);
+        itemOri.conteos[fecha] = (itemOri.conteos[fecha] || 0) + 1;
+        itemOri.total += 1;
       });
     });
 
-    const filasOrdenadas = Array.from(mapaFilas.values()).sort((a, b) => b.total - a.total);
-    const dataExport = filasOrdenadas.map(f => {
-      const rowObj = {
-        'IPS de Origen (Institución Remitente)': f.ipsOrigen,
-        'Ciudad / Sede': f.ciudad
-      };
-      fechas.forEach(fecha => {
-        rowObj[formatearEtiquetaColumnaDia(fecha)] = f.conteos[fecha] || 0;
-      });
+    const dataIps = Array.from(mapaFilas.values()).sort((a, b) => b.total - a.total).map(f => {
+      const rowObj = { 'IPS de Origen (Institución Remitente)': f.ipsOrigen, 'Ciudad / Sede': f.ciudad };
+      fechas.forEach(fecha => { rowObj[formatearEtiquetaColumnaDia(fecha)] = f.conteos[fecha] || 0; });
+      rowObj['Total Mes'] = f.total;
+      return rowObj;
+    });
+
+    const dataOrigen = Array.from(mapaOrigen.values()).sort((a, b) => b.total - a.total).map(f => {
+      const rowObj = { 'Origen de la Hospitalización': f.origen };
+      fechas.forEach(fecha => { rowObj[formatearEtiquetaColumnaDia(fecha)] = f.conteos[fecha] || 0; });
       rowObj['Total Mes'] = f.total;
       return rowObj;
     });
 
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dataExport), 'Seguimiento_Diario_PHD');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dataIps), '1_IPS_de_Origen');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dataOrigen), '2_Origen_Hospitalizacion');
     XLSX.writeFile(wb, `Seguimiento_Diario_PHD_${estadoMes.mesClave}.xlsx`);
   }
 
-  // Demo con 3 días consecutivos del mes en curso
   function cargarDemoMesCurso() {
     const info = obtenerInfoMesActual();
     const d1 = `${info.mesClave}-01`;
     const d2 = `${info.mesClave}-02`;
     const d3 = `${info.mesClave}-03`;
+
+    const origenesDemo = ['HOSPITALIZACION', 'URGENCIAS', 'AMBULATORIO', 'CIRUGIA'];
 
     const crearLote = (fecha, pares) => {
       const arr = [];
@@ -943,6 +1194,7 @@
             fechaISO: fecha,
             regional: 'BUCARAMANGA',
             ciudad: ciu,
+            origenHosp: origenesDemo[(i + ips.length) % origenesDemo.length],
             ipsOrigen: ips,
             ipsDom: 'SALUD DOMICILIARIA INTEGRAL',
             idPac: `CC-${Math.floor(10000000 + Math.random() * 89999999)}`,
