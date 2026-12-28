@@ -134,6 +134,15 @@
       font-size: 13px;
       text-transform: uppercase;
     }
+    .consolidado-badge {
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+    }
     .date-picker-group {
       display: flex;
       align-items: center;
@@ -189,9 +198,14 @@
       font-weight: 700;
       font-size: 11.5px;
     }
+    .day-chip.ultimo {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
     .day-chip button {
       background: transparent;
-      color: #0369a1;
+      color: inherit;
       padding: 0 2px;
       font-size: 13px;
       line-height: 1;
@@ -443,7 +457,7 @@
     <div class="brand-icon">PHD</div>
     <div>
       <h1>Seguimiento Diario PHD — Mes en Curso</h1>
-      <p>Acumulado Diario por IPS de Origen, Ciudad, Origen de la Hospitalización y Metas Regional Bucaramanga</p>
+      <p>Consolidado Oficial (Último Archivo) · IPS de Origen, Origen de la Hospitalización y Metas Regional Bucaramanga</p>
     </div>
   </div>
   <div class="header-actions">
@@ -457,7 +471,7 @@
 <nav class="tabs-bar">
   <button class="tab-btn active" onclick="cambiarTab('panel-matriz', this)">1. Matriz Diaria por IPS de Origen</button>
   <button class="tab-btn" onclick="cambiarTab('panel-origen', this)">2. Origen de la Hospitalización</button>
-  <button class="tab-btn" onclick="cambiarTab('panel-pacientes', this)">3. Listado de Pacientes Cargados (<span id="count-pac">0</span>)</button>
+  <button class="tab-btn" onclick="cambiarTab('panel-pacientes', this)">3. Listado de Pacientes Consolidado (<span id="count-pac">0</span>)</button>
   <button class="tab-btn" onclick="cambiarTab('panel-metas', this)">4. Metas Regional Bucaramanga (<span id="pct-meta-tab">0%</span>)</button>
 </nav>
 
@@ -468,8 +482,9 @@
     <div class="upload-controls">
       <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
         <span class="month-badge" id="lbl-mes-curso">MES EN CURSO: DICIEMBRE 2026</span>
+        <span class="consolidado-badge" id="lbl-ultimo-archivo">Consolidado: Sin archivo cargado</span>
         <span style="font-size:12.5px; color:var(--text-muted);">
-          Solo admite archivos correspondientes al mes vigente. Cada archivo suma su columna diaria al acumulado.
+          El <strong>último archivo subido</strong> se usa como consolidado oficial (evita duplicados).
         </span>
       </div>
 
@@ -488,7 +503,7 @@
     </div>
 
     <div class="loaded-days-bar">
-      <strong style="color:var(--navy-dark);">Días cargados en el mes:</strong>
+      <strong style="color:var(--navy-dark);">Días cargados en el mes (verde = consolidado activo):</strong>
       <div id="lista-dias-cargados" style="display:flex; flex-wrap:wrap; gap:6px;">
         <span style="color:#64748b;">Ningún día cargado aún.</span>
       </div>
@@ -518,7 +533,7 @@
     <div class="fg">
       <label for="f-dia">4. Filtrar por Día (Pestaña 3)</label>
       <select id="f-dia" onchange="renderTablaPacientes()">
-        <option value="">Todos los días del mes</option>
+        <option value="">Último consolidado</option>
       </select>
     </div>
     <div class="fg">
@@ -542,7 +557,7 @@
               <th class="col-left">IPS de Origen (Institución Remitente)</th>
               <th class="col-city">Ciudad / Sede</th>
               <th>Sin días cargados</th>
-              <th>Total Mes</th>
+              <th>Último Consolidado</th>
             </tr>
           </thead>
           <tbody>
@@ -562,7 +577,7 @@
   <!-- ===================================================================== -->
   <div id="panel-origen" class="tab-panel">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="margin:0; font-size:15px; color:var(--navy-dark);">Distribución por Origen de la Hospitalización (Haz clic en una tarjeta para filtrar)</h3>
+      <h3 style="margin:0; font-size:15px; color:var(--navy-dark);">Distribución por Origen de la Hospitalización — Consolidado (Haz clic en una tarjeta para filtrar)</h3>
     </div>
     <div class="origen-cards-grid" id="cards-origen-hosp"></div>
 
@@ -573,7 +588,7 @@
             <tr>
               <th class="col-left">Origen de la Hospitalización</th>
               <th>Sin días cargados</th>
-              <th>Total Mes</th>
+              <th>Último Consolidado</th>
               <th>% Participación</th>
             </tr>
           </thead>
@@ -594,7 +609,7 @@
               <th class="col-left">IPS de Origen (Institución Remitente)</th>
               <th class="col-city">Ciudad / Sede</th>
               <th>Desglose por Origen de la Hospitalización</th>
-              <th>Total Mes</th>
+              <th>Total Consolidado</th>
             </tr>
           </thead>
           <tbody>
@@ -608,7 +623,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PESTAÑA 3: DETALLE DE PACIENTES DEL MES EN CURSO                      -->
+  <!-- PESTAÑA 3: DETALLE DE PACIENTES DEL ÚLTIMO CONSOLIDADO                -->
   <!-- ===================================================================== -->
   <div id="panel-pacientes" class="tab-panel">
     <div class="detail-card">
@@ -644,12 +659,12 @@
       <div class="metas-header">
         <div>
           <h3>🎯 Cumplimiento de Metas PHD 2026 — Regional Bucaramanga</h3>
-          <p style="margin:3px 0 0; font-size:12.5px; color:var(--text-muted);">
-            Compara automáticamente los pacientes ingresados (cruzados por <strong>IPS Domiciliaria</strong>) frente a la meta 100% y la meta de corte al 27 de diciembre de 2026.
+          <p id="subtitulo-metas-fecha" style="margin:3px 0 0; font-size:12.5px; color:var(--text-muted);">
+            Compara automáticamente los pacientes del <strong>último archivo consolidado</strong> (cruzados por <strong>IPS Domiciliaria</strong>) frente a la meta 100% y la meta de corte al 27 de diciembre de 2026.
           </p>
         </div>
         <label class="metas-toggle">
-          <input type="checkbox" id="chk-sumar-corte" checked onchange="renderMetasPHD()">
+          <input type="checkbox" id="chk-sumar-corte" onchange="renderMetasPHD()">
           Sumar a los 239 reportados al corte del 27 dic
         </label>
       </div>
@@ -666,7 +681,7 @@
                 <th>Meta 2026 (100%)</th>
                 <th>Meta Corte 27 Dic</th>
                 <th>Base Corte</th>
-                <th>Cargados App</th>
+                <th>Último Archivo</th>
                 <th>Total Llevo</th>
                 <th>Faltan (Meta 100%)</th>
                 <th>% Llevo</th>
@@ -699,8 +714,6 @@
     { ciudad: 'CUCUTA',          ips: 'IPS CLINICAL HOUSE SAS',                    meta100: 128, metaCorte: 111, reportadosCorte: 73 },
     { ciudad: 'ARAUCA',          ips: 'UNICO SAS',                                 meta100: 32,  metaCorte: 28,  reportadosCorte: 6  }
   ];
-  const TOTAL_META_BUCARAMANGA = 613;
-  const TOTAL_META_CORTE_BUCARAMANGA = 534;
 
   let estadoMes = {
     mesClave: '',
@@ -717,6 +730,18 @@
       fechaHoyISO: `${yyyy}-${mm}-${dd}`,
       nombreMesAnio: `${MESES_ES[hoy.getMonth()]} ${yyyy}`
     };
+  }
+
+  function obtenerUltimaFecha() {
+    const fechas = Object.keys(estadoMes.dias).sort();
+    return fechas.length > 0 ? fechas[fechas.length - 1] : null;
+  }
+
+  // Devuelve SOLO el último archivo cargado como consolidado oficial (evita duplicar días anteriores)
+  function obtenerTodosRegistrosMes() {
+    const ultimaFecha = obtenerUltimaFecha();
+    if (!ultimaFecha) return [];
+    return estadoMes.dias[ultimaFecha] || [];
   }
 
   function inicializarApp() {
@@ -908,28 +933,19 @@
     renderTodo();
   }
 
-  function obtenerTodosRegistrosMes() {
-    const fechas = Object.keys(estadoMes.dias).sort();
-    let todos = [];
-    fechas.forEach(f => {
-      todos = todos.concat(estadoMes.dias[f]);
-    });
-    return todos;
-  }
-
   function actualizarSelectores() {
-    const todos = obtenerTodosRegistrosMes();
+    const consolidado = obtenerTodosRegistrosMes();
 
     const selReg = document.getElementById('f-regional');
     const regActual = selReg.value;
-    const regs = [...new Set(todos.map(r => r.regional))].sort();
+    const regs = [...new Set(consolidado.map(r => r.regional))].sort();
     selReg.innerHTML = '<option value="">Todas las Regionales</option>' +
       regs.map(r => `<option value="${r}">${r}</option>`).join('');
     if (regs.includes(regActual)) selReg.value = regActual;
 
     const selOri = document.getElementById('f-origen');
     const oriActual = selOri.value;
-    const origenes = [...new Set(todos.map(r => r.origenHosp))].sort();
+    const origenes = [...new Set(consolidado.map(r => r.origenHosp))].sort();
     selOri.innerHTML = '<option value="">Todos los Orígenes</option>' +
       origenes.map(o => `<option value="${o}">${o}</option>`).join('');
     if (origenes.includes(oriActual)) selOri.value = oriActual;
@@ -937,8 +953,9 @@
     const selDia = document.getElementById('f-dia');
     const diaActual = selDia.value;
     const fechas = Object.keys(estadoMes.dias).sort();
-    selDia.innerHTML = '<option value="">Todos los días cargados</option>' +
-      fechas.map(f => `<option value="${f}">${formatearEtiquetaColumnaDia(f)} (${estadoMes.dias[f].length} pac.)</option>`).join('');
+    const ultimaFecha = obtenerUltimaFecha();
+    selDia.innerHTML = '<option value="">Último consolidado</option>' +
+      fechas.map(f => `<option value="${f}">${formatearEtiquetaColumnaDia(f)} (${estadoMes.dias[f].length} pac.)${f === ultimaFecha ? ' ★' : ''}</option>`).join('');
     if (fechas.includes(diaActual)) selDia.value = diaActual;
 
     onRegionalChange(false);
@@ -946,8 +963,8 @@
 
   function onRegionalChange(reRender = true) {
     const reg = document.getElementById('f-regional').value;
-    const todos = obtenerTodosRegistrosMes();
-    const sub = reg ? todos.filter(r => r.regional === reg) : todos;
+    const consolidado = obtenerTodosRegistrosMes();
+    const sub = reg ? consolidado.filter(r => r.regional === reg) : consolidado;
     const ciudades = [...new Set(sub.map(r => r.ciudad))].sort();
     const selCiu = document.getElementById('f-ciudad');
     selCiu.innerHTML = '<option value="">Todas las Ciudades</option>' +
@@ -974,22 +991,33 @@
 
   function renderChipsDias() {
     const cont = document.getElementById('lista-dias-cargados');
+    const lblUlt = document.getElementById('lbl-ultimo-archivo');
     const fechas = Object.keys(estadoMes.dias).sort();
+    const ultimaFecha = obtenerUltimaFecha();
+
     if (!fechas.length) {
       cont.innerHTML = '<span style="color:#64748b;">Ningún día cargado aún.</span>';
+      lblUlt.innerText = 'Consolidado: Sin archivo cargado';
       return;
     }
-    cont.innerHTML = fechas.map(f => `
-      <span class="day-chip">
-        ${formatearEtiquetaColumnaDia(f)} (${estadoMes.dias[f].length})
-        <button type="button" title="Quitar este día" onclick="eliminarDia('${f}')">×</button>
-      </span>
-    `).join('');
+
+    lblUlt.innerText = `Consolidado activo: ${formatearEtiquetaColumnaDia(ultimaFecha)} (${estadoMes.dias[ultimaFecha].length} reg.)`;
+
+    cont.innerHTML = fechas.map(f => {
+      const esUltimo = f === ultimaFecha;
+      return `
+        <span class="day-chip ${esUltimo ? 'ultimo' : ''}" title="${esUltimo ? 'Último archivo usado como consolidado oficial' : 'Histórico de referencia'}">
+          ${formatearEtiquetaColumnaDia(f)} (${estadoMes.dias[f].length})${esUltimo ? ' ★' : ''}
+          <button type="button" title="Quitar este día" onclick="eliminarDia('${f}')">×</button>
+        </span>
+      `;
+    }).join('');
   }
 
   function renderMatrizDiaria() {
     const tabla = document.getElementById('tabla-matriz-diaria');
     const fechas = Object.keys(estadoMes.dias).sort();
+    const ultimaFecha = obtenerUltimaFecha();
     const regFiltro = document.getElementById('f-regional').value;
     const ciuFiltro = document.getElementById('f-ciudad').value;
     const oriFiltro = document.getElementById('f-origen').value;
@@ -1002,7 +1030,7 @@
             <th class="col-left">IPS de Origen (Institución Remitente)</th>
             <th class="col-city">Ciudad / Sede</th>
             <th>Sin días cargados</th>
-            <th>Total Mes</th>
+            <th>Último Consolidado</th>
           </tr>
         </thead>
         <tbody>
@@ -1027,24 +1055,26 @@
             ipsOrigen: reg.ipsOrigen,
             ciudad: reg.ciudad,
             conteosPorDia: {},
-            totalMes: 0
+            totalConsolidado: 0
           });
         }
         const item = mapaFilas.get(key);
         item.conteosPorDia[fecha] = (item.conteosPorDia[fecha] || 0) + 1;
-        item.totalMes += 1;
+        if (fecha === ultimaFecha) {
+          item.totalConsolidado += 1;
+        }
       });
     });
 
-    const filas = Array.from(mapaFilas.values()).sort((a, b) => b.totalMes - a.totalMes || a.ipsOrigen.localeCompare(b.ipsOrigen));
+    const filas = Array.from(mapaFilas.values()).sort((a, b) => b.totalConsolidado - a.totalConsolidado || a.ipsOrigen.localeCompare(b.ipsOrigen));
 
     let theadHtml = `
       <thead>
         <tr>
           <th class="col-left">IPS de Origen (Institución Remitente)</th>
           <th class="col-city">Ciudad / Sede</th>
-          ${fechas.map(f => `<th>${formatearEtiquetaColumnaDia(f)}</th>`).join('')}
-          <th>Total Mes</th>
+          ${fechas.map(f => `<th>${formatearEtiquetaColumnaDia(f)}${f === ultimaFecha ? ' ★' : ''}</th>`).join('')}
+          <th>Consolidado (${formatearEtiquetaColumnaDia(ultimaFecha)})</th>
         </tr>
       </thead>`;
 
@@ -1055,10 +1085,10 @@
 
     const totalesPorDia = {};
     fechas.forEach(f => totalesPorDia[f] = 0);
-    let granTotalMes = 0;
+    let granTotalConsolidado = 0;
 
     const tbodyRows = filas.map(fila => {
-      granTotalMes += fila.totalMes;
+      granTotalConsolidado += fila.totalConsolidado;
       const celdasDias = fechas.map(f => {
         const val = fila.conteosPorDia[f] || 0;
         totalesPorDia[f] += val;
@@ -1070,18 +1100,18 @@
           <td class="col-ips">${fila.ipsOrigen}</td>
           <td class="col-city">${fila.ciudad}</td>
           ${celdasDias}
-          <td class="col-total-row">${fila.totalMes}</td>
+          <td class="col-total-row">${fila.totalConsolidado}</td>
         </tr>
       `;
     }).join('');
 
-    const etiquetaTotal = regFiltro ? `TOTAL REGIONAL ${regFiltro}` : 'TOTAL GENERAL MES EN CURSO';
+    const etiquetaTotal = regFiltro ? `TOTAL REGIONAL ${regFiltro}` : 'TOTAL GENERAL CONSOLIDADO';
     const filaTotalHtml = `
       <tr class="total-footer">
         <td class="col-ips" style="background:#e2e8f0;">${etiquetaTotal}</td>
         <td class="col-city" style="text-align:center;">—</td>
         ${fechas.map(f => `<td>${totalesPorDia[f]}</td>`).join('')}
-        <td>${granTotalMes}</td>
+        <td>${granTotalConsolidado}</td>
       </tr>
     `;
 
@@ -1090,6 +1120,7 @@
 
   function renderPestanaOrigen() {
     const fechas = Object.keys(estadoMes.dias).sort();
+    const ultimaFecha = obtenerUltimaFecha();
     const regFiltro = document.getElementById('f-regional').value;
     const ciuFiltro = document.getElementById('f-ciudad').value;
     const oriFiltro = document.getElementById('f-origen').value;
@@ -1099,21 +1130,19 @@
     const tablaMatrizOrigen = document.getElementById('tabla-matriz-origen');
     const tablaOrigenIps = document.getElementById('tabla-origen-por-ips');
 
-    if (!fechas.length) {
+    if (!fechas.length || !ultimaFecha) {
       cardsCont.innerHTML = '';
-      tablaMatrizOrigen.innerHTML = `<thead><tr><th class="col-left">Origen de la Hospitalización</th><th>Sin días cargados</th><th>Total Mes</th></tr></thead><tbody><tr><td colspan="3" style="padding:24px; text-align:center; color:#64748b;">Carga archivos diarios para visualizar el comportamiento por Origen de la Hospitalización.</td></tr></tbody>`;
+      tablaMatrizOrigen.innerHTML = `<thead><tr><th class="col-left">Origen de la Hospitalización</th><th>Sin días cargados</th><th>Consolidado</th></tr></thead><tbody><tr><td colspan="3" style="padding:24px; text-align:center; color:#64748b;">Carga archivos diarios para visualizar el comportamiento por Origen de la Hospitalización.</td></tr></tbody>`;
       tablaOrigenIps.innerHTML = '';
       return;
     }
 
-    let registrosBase = [];
-    fechas.forEach(f => {
-      (estadoMes.dias[f] || []).forEach(r => {
-        if (regFiltro && r.regional !== regFiltro) return;
-        if (ciuFiltro && r.ciudad !== ciuFiltro) return;
-        if (q && !`${r.ipsOrigen} ${r.ciudad} ${r.regional} ${r.origenHosp}`.toLowerCase().includes(q)) return;
-        registrosBase.push(r);
-      });
+    // Tarjetas KPI y desglose por IPS se calculan sobre el ÚLTIMO archivo consolidado
+    const registrosBase = (estadoMes.dias[ultimaFecha] || []).filter(r => {
+      if (regFiltro && r.regional !== regFiltro) return false;
+      if (ciuFiltro && r.ciudad !== ciuFiltro) return false;
+      if (q && !`${r.ipsOrigen} ${r.ciudad} ${r.regional} ${r.origenHosp}`.toLowerCase().includes(q)) return false;
+      return true;
     });
 
     const totalBase = registrosBase.length;
@@ -1127,40 +1156,46 @@
         <div class="origen-card ${oriFiltro === ori ? 'selected' : ''}" onclick="toggleOrigenCard('${oriEsc}')">
           <div class="origen-card-title">${ori}</div>
           <div class="origen-card-val">${cant}</div>
-          <div class="origen-card-sub">${pct}% del total del mes</div>
+          <div class="origen-card-sub">${pct}% del consolidado (${formatearEtiquetaColumnaDia(ultimaFecha)})</div>
         </div>
       `;
     }).join('');
 
     const mapaOrigen = new Map();
-    registrosBase.forEach(r => {
-      if (oriFiltro && r.origenHosp !== oriFiltro) return;
-      if (!mapaOrigen.has(r.origenHosp)) {
-        mapaOrigen.set(r.origenHosp, { origen: r.origenHosp, conteos: {}, total: 0 });
-      }
-      const item = mapaOrigen.get(r.origenHosp);
-      item.conteos[r.fechaISO] = (item.conteos[r.fechaISO] || 0) + 1;
-      item.total += 1;
+    fechas.forEach(f => {
+      (estadoMes.dias[f] || []).forEach(r => {
+        if (regFiltro && r.regional !== regFiltro) return;
+        if (ciuFiltro && r.ciudad !== ciuFiltro) return;
+        if (oriFiltro && r.origenHosp !== oriFiltro) return;
+        if (q && !`${r.ipsOrigen} ${r.ciudad} ${r.regional} ${r.origenHosp}`.toLowerCase().includes(q)) return;
+
+        if (!mapaOrigen.has(r.origenHosp)) {
+          mapaOrigen.set(r.origenHosp, { origen: r.origenHosp, conteos: {}, totalConsolidado: 0 });
+        }
+        const item = mapaOrigen.get(r.origenHosp);
+        item.conteos[f] = (item.conteos[f] || 0) + 1;
+        if (f === ultimaFecha) item.totalConsolidado += 1;
+      });
     });
 
-    const filasOrigen = Array.from(mapaOrigen.values()).sort((a, b) => b.total - a.total);
+    const filasOrigen = Array.from(mapaOrigen.values()).sort((a, b) => b.totalConsolidado - a.totalConsolidado);
     const totDiasOrigen = {};
     fechas.forEach(f => totDiasOrigen[f] = 0);
     let granTotalOrigen = 0;
 
     const rowsOrigenHtml = filasOrigen.map(fOri => {
-      granTotalOrigen += fOri.total;
+      granTotalOrigen += fOri.totalConsolidado;
       const tds = fechas.map(f => {
         const v = fOri.conteos[f] || 0;
         totDiasOrigen[f] += v;
         return `<td class="${v > 0 ? 'pos-val' : 'zero-val'}">${v}</td>`;
       }).join('');
-      const pct = totalBase ? ((fOri.total / totalBase) * 100).toFixed(1) + '%' : '0%';
+      const pct = totalBase ? ((fOri.totalConsolidado / totalBase) * 100).toFixed(1) + '%' : '0%';
       return `
         <tr>
           <td class="col-ips">${fOri.origen}</td>
           ${tds}
-          <td class="col-total-row">${fOri.total}</td>
+          <td class="col-total-row">${fOri.totalConsolidado}</td>
           <td style="font-weight:700; color:#0369a1;">${pct}</td>
         </tr>
       `;
@@ -1170,8 +1205,8 @@
       <thead>
         <tr>
           <th class="col-left">Origen de la Hospitalización</th>
-          ${fechas.map(f => `<th>${formatearEtiquetaColumnaDia(f)}</th>`).join('')}
-          <th>Total Mes</th>
+          ${fechas.map(f => `<th>${formatearEtiquetaColumnaDia(f)}${f === ultimaFecha ? ' ★' : ''}</th>`).join('')}
+          <th>Consolidado</th>
           <th>Participación</th>
         </tr>
       </thead>
@@ -1207,7 +1242,7 @@
           <th class="col-left">IPS de Origen (Institución Remitente)</th>
           <th class="col-city">Ciudad / Sede</th>
           ${columnasOrigen.map(o => `<th>${o}</th>`).join('')}
-          <th>Total Mes</th>
+          <th>Total Consolidado</th>
         </tr>
       </thead>
       <tbody>
@@ -1240,12 +1275,12 @@
     const diaFiltro = document.getElementById('f-dia').value;
     const q = document.getElementById('f-buscar').value.toLowerCase().trim();
 
-    let todos = obtenerTodosRegistrosMes();
-    const filtrados = todos.filter(r => {
+    // Si el usuario elige un día específico en el selector, muestra ese día; si no, muestra SOLO el último consolidado
+    const base = diaFiltro ? (estadoMes.dias[diaFiltro] || []) : obtenerTodosRegistrosMes();
+    const filtrados = base.filter(r => {
       if (regFiltro && r.regional !== regFiltro) return false;
       if (ciuFiltro && r.ciudad !== ciuFiltro) return false;
       if (oriFiltro && r.origenHosp !== oriFiltro) return false;
-      if (diaFiltro && r.fechaISO !== diaFiltro) return false;
       if (q && !`${r.ipsOrigen} ${r.ciudad} ${r.origenHosp} ${r.idPac} ${r.nombreCompleto} ${r.dx}`.toLowerCase().includes(q)) return false;
       return true;
     });
@@ -1275,15 +1310,18 @@
 
   // =========================================================================
   // CÁLCULO Y RENDERIZADO DE METAS PHD 2026 - REGIONAL BUCARAMANGA
+  // (Toma SOLO el último archivo cargado porque ya viene acumulado)
   // =========================================================================
   function calcularAvanceMetasPHD() {
-    const usarBaseCorte = document.getElementById('chk-sumar-corte')?.checked ?? true;
+    const usarBaseCorte = document.getElementById('chk-sumar-corte')?.checked ?? false;
     const ciuFiltro = document.getElementById('f-ciudad').value;
     const q = document.getElementById('f-buscar').value.toLowerCase().trim();
-    const todos = obtenerTodosRegistrosMes();
+
+    const ultimaFecha = obtenerUltimaFecha();
+    const registrosConsolidados = ultimaFecha ? (estadoMes.dias[ultimaFecha] || []) : [];
 
     const conteoPorIPS = {};
-    todos.forEach(p => {
+    registrosConsolidados.forEach(p => {
       const regNorm = normalizarTexto(p.regional);
       if (regNorm && regNorm !== 'BUCARAMANGA') return;
       const ipsNorm = normalizarTexto(p.ipsDom);
@@ -1334,6 +1372,7 @@
     const totalPctFalta = Math.max(0, 100 - totalPctLlevo);
 
     return {
+      ultimaFecha,
       resumen: {
         meta100: totalMeta100Filtrada,
         metaCorte: totalMetaCorteFiltrada,
@@ -1349,9 +1388,12 @@
   }
 
   function renderMetasPHD() {
-    const { resumen, detalle } = calcularAvanceMetasPHD();
+    const { ultimaFecha, resumen, detalle } = calcularAvanceMetasPHD();
 
     document.getElementById('pct-meta-tab').innerText = `${resumen.pctLlevo}%`;
+    document.getElementById('subtitulo-metas-fecha').innerHTML = ultimaFecha
+      ? `Usando como consolidado el archivo del <strong>${formatearEtiquetaColumnaDia(ultimaFecha)}</strong> (${estadoMes.dias[ultimaFecha].length} pacientes totales cargados), cruzado por <strong>IPS Domiciliaria</strong>.`
+      : `Compara automáticamente los pacientes del <strong>último archivo consolidado</strong> (cruzados por <strong>IPS Domiciliaria</strong>) frente a la meta 100% y la meta de corte al 27 de diciembre de 2026.`;
 
     document.getElementById('metas-kpis-regional').innerHTML = `
       <div class="meta-kpi">
@@ -1362,7 +1404,7 @@
       <div class="meta-kpi green">
         <div class="meta-kpi-label">Casos que Llevo</div>
         <div class="meta-kpi-value">${resumen.actual}</div>
-        <div class="meta-kpi-sub">${resumen.pctLlevo}% cumplido (Base: ${resumen.baseCorte} + App: ${resumen.cargadosApp})</div>
+        <div class="meta-kpi-sub">${resumen.pctLlevo}% cumplido (Base: ${resumen.baseCorte} + Archivo: ${resumen.cargadosApp})</div>
       </div>
       <div class="meta-kpi red">
         <div class="meta-kpi-label">Casos que Faltan</div>
@@ -1430,7 +1472,8 @@
 
   function exportarMatrizExcel() {
     const fechas = Object.keys(estadoMes.dias).sort();
-    if (!fechas.length) {
+    const ultimaFecha = obtenerUltimaFecha();
+    if (!fechas.length || !ultimaFecha) {
       alert('No hay días cargados en el mes para exportar.');
       return;
     }
@@ -1450,32 +1493,32 @@
 
         const keyIps = `${reg.ipsOrigen}|||${reg.ciudad}`;
         if (!mapaFilas.has(keyIps)) {
-          mapaFilas.set(keyIps, { ipsOrigen: reg.ipsOrigen, ciudad: reg.ciudad, conteos: {}, total: 0 });
+          mapaFilas.set(keyIps, { ipsOrigen: reg.ipsOrigen, ciudad: reg.ciudad, conteos: {}, totalConsolidado: 0 });
         }
         const itemIps = mapaFilas.get(keyIps);
         itemIps.conteos[fecha] = (itemIps.conteos[fecha] || 0) + 1;
-        itemIps.total += 1;
+        if (fecha === ultimaFecha) itemIps.totalConsolidado += 1;
 
         if (!mapaOrigen.has(reg.origenHosp)) {
-          mapaOrigen.set(reg.origenHosp, { origen: reg.origenHosp, conteos: {}, total: 0 });
+          mapaOrigen.set(reg.origenHosp, { origen: reg.origenHosp, conteos: {}, totalConsolidado: 0 });
         }
         const itemOri = mapaOrigen.get(reg.origenHosp);
         itemOri.conteos[fecha] = (itemOri.conteos[fecha] || 0) + 1;
-        itemOri.total += 1;
+        if (fecha === ultimaFecha) itemOri.totalConsolidado += 1;
       });
     });
 
-    const dataIps = Array.from(mapaFilas.values()).sort((a, b) => b.total - a.total).map(f => {
+    const dataIps = Array.from(mapaFilas.values()).sort((a, b) => b.totalConsolidado - a.totalConsolidado).map(f => {
       const rowObj = { 'IPS de Origen (Institución Remitente)': f.ipsOrigen, 'Ciudad / Sede': f.ciudad };
       fechas.forEach(fecha => { rowObj[formatearEtiquetaColumnaDia(fecha)] = f.conteos[fecha] || 0; });
-      rowObj['Total Mes'] = f.total;
+      rowObj[`Consolidado (${formatearEtiquetaColumnaDia(ultimaFecha)})`] = f.totalConsolidado;
       return rowObj;
     });
 
-    const dataOrigen = Array.from(mapaOrigen.values()).sort((a, b) => b.total - a.total).map(f => {
+    const dataOrigen = Array.from(mapaOrigen.values()).sort((a, b) => b.totalConsolidado - a.totalConsolidado).map(f => {
       const rowObj = { 'Origen de la Hospitalización': f.origen };
       fechas.forEach(fecha => { rowObj[formatearEtiquetaColumnaDia(fecha)] = f.conteos[fecha] || 0; });
-      rowObj['Total Mes'] = f.total;
+      rowObj[`Consolidado (${formatearEtiquetaColumnaDia(ultimaFecha)})`] = f.totalConsolidado;
       return rowObj;
     });
 
@@ -1486,7 +1529,7 @@
       'Meta 2026 (100%)': m.meta100,
       'Meta Corte 27 Dic': m.metaCorte,
       'Base Corte': m.baseCorte,
-      'Cargados App': m.cargadosApp,
+      'Último Archivo': m.cargadosApp,
       'Total Llevo': m.actual,
       'Faltan': m.faltan,
       '% Llevo': `${m.pctLlevo}%`,
@@ -1498,7 +1541,7 @@
       'Meta 2026 (100%)': resumen.meta100,
       'Meta Corte 27 Dic': resumen.metaCorte,
       'Base Corte': resumen.baseCorte,
-      'Cargados App': resumen.cargadosApp,
+      'Último Archivo': resumen.cargadosApp,
       'Total Llevo': resumen.actual,
       'Faltan': resumen.faltan,
       '% Llevo': `${resumen.pctLlevo}%`,
@@ -1560,22 +1603,22 @@
           ['Hosp. Internacional de Colombia (HIC)', 'Piedecuesta/Buc.', 6]
         ]),
         [d2]: crearLote(d2, [
-          ['Clínica Santa Ana S.A.S.', 'Cúcuta', 17],
-          ['Clínica Ntra. Sra. de la Torcoroma', 'Ocaña', 9],
-          ['Clínica Bucaramanga', 'Bucaramanga', 9],
-          ['Los Comuneros Hosp. Universitario', 'Bucaramanga', 6],
-          ['Clínica Magdalena', 'Barrancabermeja', 6],
-          ['Fundación Cardiovascular de Colombia', 'Floridablanca', 2],
-          ['Hosp. Internacional de Colombia (HIC)', 'Piedecuesta/Buc.', 9]
+          ['Clínica Santa Ana S.A.S.', 'Cúcuta', 30],
+          ['Clínica Ntra. Sra. de la Torcoroma', 'Ocaña', 21],
+          ['Clínica Bucaramanga', 'Bucaramanga', 15],
+          ['Los Comuneros Hosp. Universitario', 'Bucaramanga', 16],
+          ['Clínica Magdalena', 'Barrancabermeja', 9],
+          ['Fundación Cardiovascular de Colombia', 'Floridablanca', 4],
+          ['Hosp. Internacional de Colombia (HIC)', 'Piedecuesta/Buc.', 15]
         ]),
         [d3]: crearLote(d3, [
-          ['Clínica Santa Ana S.A.S.', 'Cúcuta', 23],
-          ['Clínica Ntra. Sra. de la Torcoroma', 'Ocaña', 9],
-          ['Clínica Bucaramanga', 'Bucaramanga', 9],
-          ['Los Comuneros Hosp. Universitario', 'Bucaramanga', 9],
-          ['Clínica Magdalena', 'Barrancabermeja', 8],
-          ['Fundación Cardiovascular de Colombia', 'Floridablanca', 5],
-          ['Hosp. Internacional de Colombia (HIC)', 'Piedecuesta/Buc.', 4]
+          ['Clínica Santa Ana S.A.S.', 'Cúcuta', 53],
+          ['Clínica Ntra. Sra. de la Torcoroma', 'Ocaña', 30],
+          ['Clínica Bucaramanga', 'Bucaramanga', 24],
+          ['Los Comuneros Hosp. Universitario', 'Bucaramanga', 25],
+          ['Clínica Magdalena', 'Barrancabermeja', 17],
+          ['Fundación Cardiovascular de Colombia', 'Floridablanca', 9],
+          ['Hosp. Internacional de Colombia (HIC)', 'Piedecuesta/Buc.', 19]
         ])
       }
     };
