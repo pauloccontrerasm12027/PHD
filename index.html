@@ -8,113 +8,202 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --navy-dark: #091d36;
-      --navy-header: #0e2a47;
-      --sanitas-blue: #0072ce;
-      --sanitas-teal: #009b77;
-      --yellow-header: #fff200;
-      --bg-page: #f2f5f9;
-      --card-bg: #ffffff;
-      --border: #cbd5e1;
-      --text-main: #1a2938;
-      --text-muted: #5a6d80;
+      /* PALETA EXCLUSIVA DE AZULES (DE OSCURO A CLARO) — ESTILO IA */
+      --blue-950: #020b1a;
+      --blue-900: #051630;
+      --blue-850: #08234a;
+      --blue-800: #0a2e63;
+      --blue-700: #0c448f;
+      --blue-600: #0066cc;
+      --blue-500: #0284ff;
+      --blue-400: #38bdf8;
+      --blue-300: #7dd3fc;
+      --blue-200: #bae6fd;
+      --blue-100: #e0f2fe;
+      --blue-50:  #f0f9ff;
+      --bg-page:  #eaf3fc;
+      --surface:  rgba(255, 255, 255, 0.94);
+      --border:   #b9d7f5;
+      --text-main: #062140;
+      --text-muted: #3b6088;
+      --glow-blue: 0 0 18px rgba(56, 189, 248, 0.35);
+      --shadow-card: 0 8px 24px rgba(5, 22, 48, 0.08);
     }
 
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg-page); color: var(--text-main); }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 15% 0%, #dceeff 0%, #eaf3fc 42%, #f4f9ff 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
 
+    /* ENCABEZADO FUTURISTA AZUL PROFUNDO */
     header {
-      background: var(--navy-dark);
+      background: linear-gradient(125deg, var(--blue-950) 0%, var(--blue-850) 50%, var(--blue-700) 100%);
       color: #fff;
-      padding: 14px 24px;
+      padding: 15px 26px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      border-bottom: 3px solid var(--sanitas-blue);
+      gap: 14px;
+      border-bottom: 2px solid var(--blue-400);
+      box-shadow: 0 6px 24px rgba(2, 11, 26, 0.38);
+      position: relative;
+      overflow: hidden;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.18), transparent 45%);
+      pointer-events: none;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; }
     .brand-icon {
-      background: #133863;
-      border: 1px solid #2b5b94;
-      color: #38bdf8;
-      width: 38px;
-      height: 38px;
-      border-radius: 9px;
+      background: linear-gradient(135deg, var(--blue-500), var(--blue-300));
+      border: 1px solid var(--blue-200);
+      color: var(--blue-950);
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
       font-size: 16px;
+      letter-spacing: 0.5px;
+      box-shadow: var(--glow-blue);
     }
-    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; }
-    .brand p { margin: 2px 0 0; font-size: 12px; color: #9fb7d1; }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--blue-200); }
 
-    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; position: relative; z-index: 1; }
     .pill-local {
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid #10b981;
-      color: #6ee7b7;
-      padding: 6px 12px;
-      border-radius: 20px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid var(--blue-300);
+      color: var(--blue-100);
+      padding: 6px 13px;
+      border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
     }
+    .user-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--blue-300);
+      box-shadow: var(--glow-blue);
+      background: var(--blue-900);
+      margin-left: 4px;
+    }
+    .user-logo-badge {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding-left: 12px;
+      border-left: 1px solid rgba(186, 230, 253, 0.3);
+    }
+    .user-logo-badge span {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--blue-50);
+      line-height: 1.25;
+      text-align: right;
+    }
+
+    /* BOTONES */
     button {
       cursor: pointer;
       border: none;
-      border-radius: 7px;
-      padding: 8px 14px;
+      border-radius: 8px;
+      padding: 8px 15px;
       font-size: 12.5px;
-      font-weight: 600;
-      transition: 0.15s ease;
+      font-weight: 700;
+      transition: all 0.2s ease;
     }
-    .btn-blue { background: var(--sanitas-blue); color: #fff; }
-    .btn-blue:hover { background: #005ba6; }
-    .btn-teal { background: var(--sanitas-teal); color: #fff; }
-    .btn-teal:hover { background: #007d60; }
-    .btn-outline { background: #fff; color: var(--navy-dark); border: 1px solid #cbd5e1; }
-    .btn-outline:hover { background: #f1f5f9; }
-    .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-    .btn-danger:hover { background: #fecaca; }
+    .btn-blue {
+      background: linear-gradient(135deg, var(--blue-600), var(--blue-400));
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(2, 132, 255, 0.32);
+    }
+    .btn-blue:hover {
+      background: linear-gradient(135deg, var(--blue-700), var(--blue-500));
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(2, 132, 255, 0.45);
+    }
+    .btn-teal {
+      background: linear-gradient(135deg, var(--blue-800), var(--blue-500));
+      color: #fff;
+      border: 1px solid var(--blue-300);
+    }
+    .btn-teal:hover {
+      background: linear-gradient(135deg, var(--blue-700), var(--blue-400));
+      transform: translateY(-1px);
+      box-shadow: var(--glow-blue);
+    }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--blue-900);
+      border: 1px solid var(--blue-300);
+    }
+    .btn-outline:hover { background: var(--blue-100); border-color: var(--blue-500); }
+    .btn-danger {
+      background: rgba(5, 22, 48, 0.55);
+      color: var(--blue-200);
+      border: 1px solid var(--blue-400);
+    }
+    .btn-danger:hover {
+      background: var(--blue-700);
+      color: #fff;
+      box-shadow: var(--glow-blue);
+    }
 
+    /* BARRA DE PESTAÑAS */
     .tabs-bar {
-      background: #fff;
+      background: linear-gradient(90deg, var(--blue-900), var(--blue-800));
       padding: 0 24px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--blue-600);
       display: flex;
       gap: 6px;
       overflow-x: auto;
+      box-shadow: 0 4px 12px rgba(5, 22, 48, 0.14);
     }
     .tab-btn {
       background: transparent;
-      color: var(--text-muted);
-      padding: 13px 16px;
+      color: var(--blue-200);
+      padding: 13px 18px;
       border-radius: 0;
       border-bottom: 3px solid transparent;
       font-size: 13.5px;
       white-space: nowrap;
+      font-weight: 600;
     }
+    .tab-btn:hover { color: #fff; background: rgba(56, 189, 248, 0.1); }
     .tab-btn.active {
-      color: var(--sanitas-blue);
-      border-bottom-color: var(--sanitas-blue);
-      font-weight: 700;
-      background: #f8fbff;
+      color: #fff;
+      border-bottom-color: var(--blue-300);
+      font-weight: 800;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.06), rgba(56, 189, 248, 0.24));
     }
 
-    .container { max-width: 1560px; margin: 18px auto; padding: 0 20px; }
+    .container { max-width: 1560px; margin: 20px auto; padding: 0 20px; }
     .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* PANEL DE CARGA DIARIA DEL MES EN CURSO */
+    /* PANEL DE CARGA DIARIA */
     .upload-card {
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 20px;
+      border-radius: 14px;
+      padding: 18px 22px;
       margin-bottom: 18px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(8px);
     }
     .upload-controls {
       display: flex;
@@ -125,83 +214,92 @@
       margin-bottom: 14px;
     }
     .month-badge {
-      background: #fef9c3;
-      border: 1px solid #fde047;
-      color: #854d0e;
-      padding: 6px 12px;
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-700));
+      border: 1px solid var(--blue-400);
+      color: var(--blue-50);
+      padding: 6px 13px;
       border-radius: 8px;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12.5px;
       text-transform: uppercase;
+      letter-spacing: 0.4px;
+      box-shadow: 0 3px 10px rgba(8, 35, 74, 0.2);
     }
     .consolidado-badge {
-      background: #dcfce7;
-      border: 1px solid #86efac;
-      color: #166534;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-weight: 700;
+      background: var(--blue-100);
+      border: 1px solid var(--blue-400);
+      color: var(--blue-800);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-weight: 800;
       font-size: 12px;
     }
     .date-picker-group {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: #f8fafc;
+      background: var(--blue-50);
       padding: 6px 12px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      border: 1px solid var(--blue-300);
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
+      color: var(--blue-800);
     }
     input[type="date"] {
       padding: 6px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border: 1px solid var(--blue-300);
+      border-radius: 7px;
       font-size: 12.5px;
       background: #fff;
-      color: var(--text-main);
+      color: var(--blue-900);
+      font-weight: 600;
     }
 
     .drop-area {
-      border: 2px dashed #7dd3fc;
-      background: #f0f9ff;
-      border-radius: 10px;
-      padding: 18px;
+      border: 2px dashed var(--blue-400);
+      background: linear-gradient(135deg, var(--blue-50) 0%, #dceeff 100%);
+      border-radius: 12px;
+      padding: 20px;
       text-align: center;
       cursor: pointer;
-      transition: 0.2s;
+      transition: all 0.22s ease;
     }
-    .drop-area.dragover { background: #e0f2fe; border-color: var(--sanitas-blue); }
-    .drop-area h3 { margin: 0 0 4px; font-size: 15px; color: var(--navy-dark); }
-    .drop-area p { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+    .drop-area:hover, .drop-area.dragover {
+      background: linear-gradient(135deg, #dff0ff 0%, #c6e5ff 100%);
+      border-color: var(--blue-600);
+      box-shadow: var(--glow-blue);
+    }
+    .drop-area h3 { margin: 0 0 5px; font-size: 15.5px; color: var(--blue-900); font-weight: 800; }
+    .drop-area p { margin: 0 0 12px; font-size: 12.5px; color: var(--text-muted); }
 
     .loaded-days-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid #e2e8f0;
+      gap: 7px;
+      margin-top: 13px;
+      padding-top: 11px;
+      border-top: 1px solid var(--blue-200);
       font-size: 12px;
     }
     .day-chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
-      padding: 3px 9px;
-      border-radius: 14px;
+      background: var(--blue-100);
+      color: var(--blue-800);
+      border: 1px solid var(--blue-300);
+      padding: 4px 10px;
+      border-radius: 999px;
       font-weight: 700;
       font-size: 11.5px;
     }
     .day-chip.ultimo {
-      background: #dcfce7;
-      color: #166534;
-      border-color: #86efac;
+      background: linear-gradient(135deg, var(--blue-800), var(--blue-500));
+      color: #fff;
+      border-color: var(--blue-300);
+      box-shadow: 0 2px 10px rgba(2, 132, 255, 0.35);
     }
     .day-chip button {
       background: transparent;
@@ -210,31 +308,30 @@
       font-size: 13px;
       line-height: 1;
     }
-    .day-chip button:hover { color: #b91c1c; }
+    .day-chip button:hover { opacity: 0.7; }
 
-    /* FILTROS SEPARADOS CON ANCHO CONTROLADO */
+    /* FILTROS */
     .filter-bar {
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
+      border-radius: 12px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 16px;
+      gap: 15px;
       align-items: end;
+      box-shadow: var(--shadow-card);
     }
-    .fg {
-      min-width: 0;
-      width: 100%;
-    }
+    .fg { min-width: 0; width: 100%; }
     .fg label {
       display: block;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
-      color: var(--text-muted);
+      color: var(--blue-700);
       margin-bottom: 5px;
+      letter-spacing: 0.35px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -243,45 +340,64 @@
       width: 100%;
       min-width: 0;
       display: block;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      padding: 8px 11px;
+      border: 1px solid var(--blue-300);
+      border-radius: 7px;
       font-size: 12.5px;
+      background: var(--blue-50);
+      color: var(--blue-950);
+      font-weight: 600;
+      outline: none;
+      transition: 0.15s;
+    }
+    .fg select:focus, .fg input[type="text"]:focus {
+      border-color: var(--blue-500);
       background: #fff;
-      color: var(--text-main);
+      box-shadow: 0 0 0 3px rgba(2, 132, 255, 0.15);
     }
 
-    /* TARJETAS KPI PARA PESTAÑA ORIGEN DE LA HOSPITALIZACIÓN */
+    /* TARJETAS KPI ORIGEN DE LA HOSPITALIZACIÓN */
     .origen-cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
+      gap: 13px;
       margin-bottom: 18px;
     }
     .origen-card {
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-left: 5px solid var(--sanitas-blue);
-      border-radius: 10px;
-      padding: 12px 15px;
+      background: linear-gradient(160deg, #ffffff 0%, var(--blue-50) 100%);
+      border: 1px solid var(--blue-200);
+      border-left: 5px solid var(--blue-600);
+      border-radius: 12px;
+      padding: 14px 16px;
       cursor: pointer;
-      transition: 0.15s ease;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-card);
     }
-    .origen-card:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
-    .origen-card.selected { background: #eff6ff; border-color: var(--sanitas-blue); border-width: 2px; }
-    .origen-card-title { font-size: 11.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
-    .origen-card-val { font-size: 24px; font-weight: 800; color: var(--navy-dark); margin: 4px 0 2px; }
-    .origen-card-sub { font-size: 11.5px; color: var(--sanitas-teal); font-weight: 700; }
+    .origen-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue-400);
+      box-shadow: 0 8px 20px rgba(2, 132, 255, 0.18);
+    }
+    .origen-card.selected {
+      background: linear-gradient(135deg, var(--blue-800), var(--blue-600));
+      border-color: var(--blue-300);
+      border-width: 2px;
+    }
+    .origen-card.selected .origen-card-title,
+    .origen-card.selected .origen-card-val,
+    .origen-card.selected .origen-card-sub { color: #fff; }
+    .origen-card-title { font-size: 11.5px; font-weight: 800; color: var(--blue-700); text-transform: uppercase; }
+    .origen-card-val { font-size: 26px; font-weight: 900; color: var(--blue-950); margin: 4px 0 2px; }
+    .origen-card-sub { font-size: 11.5px; color: var(--blue-600); font-weight: 700; }
 
     /* PANEL DE METAS PHD BUCARAMANGA */
     .metas-panel {
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
+      border-radius: 14px;
+      padding: 20px 22px;
       margin-bottom: 18px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      box-shadow: var(--shadow-card);
     }
     .metas-header {
       display: flex;
@@ -289,68 +405,74 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
-    .metas-header h3 {
-      margin: 0;
-      font-size: 16px;
-      color: var(--navy-dark);
-    }
+    .metas-header h3 { margin: 0; font-size: 17px; color: var(--blue-900); font-weight: 800; }
     .metas-toggle {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: #f0f9ff;
-      border: 1px solid #bae6fd;
-      padding: 6px 12px;
-      border-radius: 8px;
+      background: var(--blue-100);
+      border: 1px solid var(--blue-400);
+      padding: 7px 13px;
+      border-radius: 9px;
       font-size: 12.5px;
-      font-weight: 600;
-      color: #0369a1;
+      font-weight: 700;
+      color: var(--blue-850);
       cursor: pointer;
     }
     .metas-cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 13px;
+      margin-bottom: 18px;
     }
     .meta-kpi {
-      padding: 14px 16px;
-      border-radius: 10px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-left: 5px solid var(--sanitas-blue);
+      padding: 15px 17px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, var(--blue-950), var(--blue-850));
+      border: 1px solid var(--blue-500);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(5, 22, 48, 0.22);
     }
-    .meta-kpi.green { background: #f0fdf4; border-left-color: #16a34a; }
-    .meta-kpi.red { background: #fef2f2; border-left-color: #dc2626; }
-    .meta-kpi.amber { background: #fffbeb; border-left-color: #d97706; }
-    .meta-kpi-label { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
-    .meta-kpi-value { font-size: 24px; font-weight: 800; color: var(--navy-dark); margin-top: 4px; }
-    .meta-kpi.green .meta-kpi-value { color: #15803d; }
-    .meta-kpi.red .meta-kpi-value { color: #b91c1c; }
-    .meta-kpi-sub { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+    .meta-kpi.k2 {
+      background: linear-gradient(145deg, var(--blue-850), var(--blue-600));
+      border-color: var(--blue-300);
+    }
+    .meta-kpi.k3 {
+      background: linear-gradient(145deg, var(--blue-700), var(--blue-500));
+      border-color: var(--blue-200);
+    }
+    .meta-kpi.k4 {
+      background: linear-gradient(145deg, var(--blue-600), var(--blue-400));
+      border-color: var(--blue-100);
+    }
+    .meta-kpi-label { font-size: 11px; font-weight: 800; color: var(--blue-100); text-transform: uppercase; letter-spacing: 0.4px; }
+    .meta-kpi-value { font-size: 27px; font-weight: 900; color: #fff; margin-top: 4px; }
+    .meta-kpi-sub { font-size: 12px; font-weight: 600; color: var(--blue-100); margin-top: 2px; opacity: 0.95; }
 
     .progress-wrap {
-      background: #e2e8f0;
+      background: var(--blue-100);
+      border: 1px solid var(--blue-200);
       border-radius: 999px;
-      height: 11px;
+      height: 12px;
       overflow: hidden;
-      min-width: 110px;
+      min-width: 115px;
     }
     .progress-fill {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.3s ease;
+      background: linear-gradient(90deg, var(--blue-800), var(--blue-500), var(--blue-300));
+      transition: width 0.35s ease;
     }
 
-    /* TABLA MATRIZ DIARIA ESTILO REPORTE */
+    /* TABLA MATRIZ DIARIA — DEGRADADO AZUL OSCURO A CLARO */
     .matrix-card {
       background: #fff;
-      border: 1px solid #94a3b8;
-      border-radius: 8px;
+      border: 1px solid var(--blue-300);
+      border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      box-shadow: var(--shadow-card);
       margin-bottom: 18px;
     }
     .matrix-scroll { overflow-x: auto; }
@@ -360,30 +482,29 @@
       font-size: 12.5px;
     }
     table.daily-matrix th {
-      background: var(--yellow-header);
-      color: #000000;
+      background: linear-gradient(180deg, var(--blue-900) 0%, var(--blue-700) 100%);
+      color: #fff;
       font-weight: 800;
       text-align: center;
-      padding: 10px 10px;
-      border: 1px solid #94a3b8;
+      padding: 11px 11px;
+      border: 1px solid var(--blue-600);
       white-space: nowrap;
       font-size: 12px;
+      letter-spacing: 0.2px;
     }
     table.daily-matrix th.col-left {
       text-align: left;
       position: sticky;
       left: 0;
       z-index: 2;
-      background: var(--yellow-header);
+      background: var(--blue-900);
     }
-    table.daily-matrix th.col-city {
-      text-align: left;
-    }
+    table.daily-matrix th.col-city { text-align: left; }
     table.daily-matrix td {
-      padding: 7px 10px;
-      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      border: 1px solid var(--blue-100);
       text-align: center;
-      color: #0f172a;
+      color: var(--blue-950);
     }
     table.daily-matrix td.col-ips {
       text-align: left;
@@ -393,35 +514,39 @@
       left: 0;
       z-index: 1;
       white-space: nowrap;
+      color: var(--blue-900);
     }
     table.daily-matrix td.col-city {
       text-align: left;
-      color: #334155;
+      color: var(--blue-700);
       white-space: nowrap;
+      font-weight: 600;
     }
-    table.daily-matrix tr:hover td {
-      background: #f8fafc;
-    }
+    table.daily-matrix tbody tr:nth-child(even) td { background: var(--blue-50); }
+    table.daily-matrix tbody tr:hover td { background: var(--blue-100); }
     table.daily-matrix td.col-total-row {
       font-weight: 800;
-      background: #f1f5f9;
+      background: var(--blue-100);
+      color: var(--blue-900);
     }
     table.daily-matrix tr.total-footer td {
-      background: #e2e8f0;
+      background: linear-gradient(180deg, var(--blue-850), var(--blue-700));
       font-weight: 900;
-      color: #000;
-      border-top: 2px solid #475569;
+      color: #fff;
+      border-top: 2px solid var(--blue-300);
+      border-color: var(--blue-600);
       font-size: 13px;
     }
-    .zero-val { color: #94a3b8; }
-    .pos-val { font-weight: 700; color: #0f172a; }
+    .zero-val { color: #7fa7ce; }
+    .pos-val { font-weight: 800; color: var(--blue-800); }
 
     /* TABLA DETALLE DE PACIENTES */
     .detail-card {
       background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      border: 1px solid var(--blue-300);
+      border-radius: 12px;
       overflow: hidden;
+      box-shadow: var(--shadow-card);
     }
     table.detail-table {
       width: 100%;
@@ -429,24 +554,29 @@
       font-size: 12px;
     }
     table.detail-table th {
-      background: var(--navy-header);
-      color: #fff;
-      padding: 10px;
+      background: linear-gradient(180deg, var(--blue-950), var(--blue-800));
+      color: var(--blue-50);
+      padding: 11px 10px;
       text-align: left;
       white-space: nowrap;
+      font-weight: 700;
     }
     table.detail-table td {
       padding: 8px 10px;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--blue-100);
+      color: var(--blue-950);
     }
+    table.detail-table tbody tr:nth-child(even) td { background: var(--blue-50); }
+    table.detail-table tbody tr:hover td { background: var(--blue-100); }
     .badge-origen {
       display: inline-block;
-      padding: 2px 8px;
-      border-radius: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
-      background: #e0f2fe;
-      color: #0369a1;
+      background: var(--blue-100);
+      border: 1px solid var(--blue-300);
+      color: var(--blue-800);
     }
   </style>
 </head>
@@ -465,6 +595,11 @@
     <button class="btn-outline" onclick="cargarDemoMesCurso()">Cargar Demo Mes en Curso</button>
     <button class="btn-teal" onclick="exportarMatrizExcel()">Exportar Excel Mensual (.xlsx)</button>
     <button class="btn-danger" onclick="reiniciarMes()">Reiniciar Mes</button>
+
+    <div class="user-logo-badge">
+      <span>Paulo C. Contreras<br><small style="color:#bae6fd;">@PauloCesarContrerasMedina</small></span>
+      <img src="Logo.jpg" alt="Logo Paulo C Contreras" class="user-logo" onerror="this.style.display='none'">
+    </div>
   </div>
 </header>
 
@@ -503,9 +638,9 @@
     </div>
 
     <div class="loaded-days-bar">
-      <strong style="color:var(--navy-dark);">Días cargados en el mes (verde = consolidado activo):</strong>
+      <strong style="color:var(--blue-900);">Días cargados en el mes (azul oscuro = consolidado activo):</strong>
       <div id="lista-dias-cargados" style="display:flex; flex-wrap:wrap; gap:6px;">
-        <span style="color:#64748b;">Ningún día cargado aún.</span>
+        <span style="color:var(--text-muted);">Ningún día cargado aún.</span>
       </div>
     </div>
   </div>
@@ -562,7 +697,7 @@
           </thead>
           <tbody>
             <tr>
-              <td colspan="4" style="padding:28px; color:#64748b; text-align:center;">
+              <td colspan="4" style="padding:28px; color:var(--text-muted); text-align:center;">
                 Sube el archivo Excel del día en curso (o pulsa <strong>"Cargar Demo Mes en Curso"</strong>) para construir la matriz diaria.
               </td>
             </tr>
@@ -577,7 +712,7 @@
   <!-- ===================================================================== -->
   <div id="panel-origen" class="tab-panel">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="margin:0; font-size:15px; color:var(--navy-dark);">Distribución por Origen de la Hospitalización — Consolidado (Haz clic en una tarjeta para filtrar)</h3>
+      <h3 style="margin:0; font-size:15px; color:var(--blue-900);">Distribución por Origen de la Hospitalización — Consolidado (Haz clic en una tarjeta para filtrar)</h3>
     </div>
     <div class="origen-cards-grid" id="cards-origen-hosp"></div>
 
@@ -594,7 +729,7 @@
           </thead>
           <tbody>
             <tr>
-              <td colspan="4" style="padding:24px; text-align:center; color:#64748b;">Carga archivos diarios para visualizar el comportamiento por Origen de la Hospitalización.</td>
+              <td colspan="4" style="padding:24px; text-align:center; color:var(--text-muted);">Carga archivos diarios para visualizar el comportamiento por Origen de la Hospitalización.</td>
             </tr>
           </tbody>
         </table>
@@ -614,7 +749,7 @@
           </thead>
           <tbody>
             <tr>
-              <td colspan="4" style="padding:24px; text-align:center; color:#64748b;">Sin datos cargados.</td>
+              <td colspan="4" style="padding:24px; text-align:center; color:var(--text-muted);">Sin datos cargados.</td>
             </tr>
           </tbody>
         </table>
@@ -644,7 +779,7 @@
             </tr>
           </thead>
           <tbody id="tbody-pacientes">
-            <tr><td colspan="10" style="text-align:center; padding:24px; color:#64748b;">No hay pacientes cargados en el mes.</td></tr>
+            <tr><td colspan="10" style="text-align:center; padding:24px; color:var(--text-muted);">No hay pacientes cargados en el mes.</td></tr>
           </tbody>
         </table>
       </div>
@@ -658,7 +793,7 @@
     <div class="metas-panel">
       <div class="metas-header">
         <div>
-          <h3>🎯 Cumplimiento de Metas PHD 2026 — Regional Bucaramanga</h3>
+          <h3>Cumplimiento de Metas PHD 2026 — Regional Bucaramanga</h3>
           <p id="subtitulo-metas-fecha" style="margin:3px 0 0; font-size:12.5px; color:var(--text-muted);">
             Compara automáticamente los pacientes del <strong>último archivo consolidado</strong> (cruzados por <strong>IPS Domiciliaria</strong>) frente a la meta 100% y la meta de corte al 27 de diciembre de 2026.
           </p>
@@ -737,7 +872,6 @@
     return fechas.length > 0 ? fechas[fechas.length - 1] : null;
   }
 
-  // Devuelve SOLO el último archivo cargado como consolidado oficial (evita duplicar días anteriores)
   function obtenerTodosRegistrosMes() {
     const ultimaFecha = obtenerUltimaFecha();
     if (!ultimaFecha) return [];
@@ -996,7 +1130,7 @@
     const ultimaFecha = obtenerUltimaFecha();
 
     if (!fechas.length) {
-      cont.innerHTML = '<span style="color:#64748b;">Ningún día cargado aún.</span>';
+      cont.innerHTML = '<span style="color:var(--text-muted);">Ningún día cargado aún.</span>';
       lblUlt.innerText = 'Consolidado: Sin archivo cargado';
       return;
     }
@@ -1034,7 +1168,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td colspan="4" style="padding:28px; color:#64748b; text-align:center;">Sube el archivo Excel del día en curso (o pulsa <strong>"Cargar Demo Mes en Curso"</strong>) para construir la matriz diaria.</td></tr>
+          <tr><td colspan="4" style="padding:28px; color:var(--text-muted); text-align:center;">Sube el archivo Excel del día en curso (o pulsa <strong>"Cargar Demo Mes en Curso"</strong>) para construir la matriz diaria.</td></tr>
         </tbody>`;
       return;
     }
@@ -1079,7 +1213,7 @@
       </thead>`;
 
     if (!filas.length) {
-      tabla.innerHTML = theadHtml + `<tbody><tr><td colspan="${fechas.length + 3}" style="padding:24px; text-align:center; color:#64748b;">No hay instituciones que coincidan con los filtros seleccionados.</td></tr></tbody>`;
+      tabla.innerHTML = theadHtml + `<tbody><tr><td colspan="${fechas.length + 3}" style="padding:24px; text-align:center; color:var(--text-muted);">No hay instituciones que coincidan con los filtros seleccionados.</td></tr></tbody>`;
       return;
     }
 
@@ -1108,8 +1242,8 @@
     const etiquetaTotal = regFiltro ? `TOTAL REGIONAL ${regFiltro}` : 'TOTAL GENERAL CONSOLIDADO';
     const filaTotalHtml = `
       <tr class="total-footer">
-        <td class="col-ips" style="background:#e2e8f0;">${etiquetaTotal}</td>
-        <td class="col-city" style="text-align:center;">—</td>
+        <td class="col-ips" style="background:var(--blue-900); color:#fff;">${etiquetaTotal}</td>
+        <td class="col-city" style="text-align:center; color:#bae6fd;">—</td>
         ${fechas.map(f => `<td>${totalesPorDia[f]}</td>`).join('')}
         <td>${granTotalConsolidado}</td>
       </tr>
@@ -1132,12 +1266,11 @@
 
     if (!fechas.length || !ultimaFecha) {
       cardsCont.innerHTML = '';
-      tablaMatrizOrigen.innerHTML = `<thead><tr><th class="col-left">Origen de la Hospitalización</th><th>Sin días cargados</th><th>Consolidado</th></tr></thead><tbody><tr><td colspan="3" style="padding:24px; text-align:center; color:#64748b;">Carga archivos diarios para visualizar el comportamiento por Origen de la Hospitalización.</td></tr></tbody>`;
+      tablaMatrizOrigen.innerHTML = `<thead><tr><th class="col-left">Origen de la Hospitalización</th><th>Sin días cargados</th><th>Consolidado</th></tr></thead><tbody><tr><td colspan="3" style="padding:24px; text-align:center; color:var(--text-muted);">Carga archivos diarios para visualizar el comportamiento por Origen de la Hospitalización.</td></tr></tbody>`;
       tablaOrigenIps.innerHTML = '';
       return;
     }
 
-    // Tarjetas KPI y desglose por IPS se calculan sobre el ÚLTIMO archivo consolidado
     const registrosBase = (estadoMes.dias[ultimaFecha] || []).filter(r => {
       if (regFiltro && r.regional !== regFiltro) return false;
       if (ciuFiltro && r.ciudad !== ciuFiltro) return false;
@@ -1196,7 +1329,7 @@
           <td class="col-ips">${fOri.origen}</td>
           ${tds}
           <td class="col-total-row">${fOri.totalConsolidado}</td>
-          <td style="font-weight:700; color:#0369a1;">${pct}</td>
+          <td style="font-weight:800; color:var(--blue-700);">${pct}</td>
         </tr>
       `;
     }).join('');
@@ -1213,7 +1346,7 @@
       <tbody>
         ${rowsOrigenHtml}
         <tr class="total-footer">
-          <td class="col-ips" style="background:#e2e8f0;">TOTAL ORIGEN HOSPITALIZACIÓN</td>
+          <td class="col-ips" style="background:var(--blue-900); color:#fff;">TOTAL ORIGEN HOSPITALIZACIÓN</td>
           ${fechas.map(f => `<td>${totDiasOrigen[f]}</td>`).join('')}
           <td>${granTotalOrigen}</td>
           <td>100%</td>
@@ -1275,7 +1408,6 @@
     const diaFiltro = document.getElementById('f-dia').value;
     const q = document.getElementById('f-buscar').value.toLowerCase().trim();
 
-    // Si el usuario elige un día específico en el selector, muestra ese día; si no, muestra SOLO el último consolidado
     const base = diaFiltro ? (estadoMes.dias[diaFiltro] || []) : obtenerTodosRegistrosMes();
     const filtrados = base.filter(r => {
       if (regFiltro && r.regional !== regFiltro) return false;
@@ -1288,7 +1420,7 @@
     document.getElementById('count-pac').innerText = filtrados.length;
 
     if (!filtrados.length) {
-      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:24px; color:#64748b;">No hay pacientes para mostrar.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:24px; color:var(--text-muted);">No hay pacientes para mostrar.</td></tr>';
       return;
     }
 
@@ -1308,10 +1440,6 @@
     `).join('');
   }
 
-  // =========================================================================
-  // CÁLCULO Y RENDERIZADO DE METAS PHD 2026 - REGIONAL BUCARAMANGA
-  // (Toma SOLO el último archivo cargado porque ya viene acumulado)
-  // =========================================================================
   function calcularAvanceMetasPHD() {
     const usarBaseCorte = document.getElementById('chk-sumar-corte')?.checked ?? false;
     const ciuFiltro = document.getElementById('f-ciudad').value;
@@ -1401,17 +1529,17 @@
         <div class="meta-kpi-value">${resumen.meta100}</div>
         <div class="meta-kpi-sub">Meta corte 27 dic: ${resumen.metaCorte}</div>
       </div>
-      <div class="meta-kpi green">
+      <div class="meta-kpi k2">
         <div class="meta-kpi-label">Casos que Llevo</div>
         <div class="meta-kpi-value">${resumen.actual}</div>
         <div class="meta-kpi-sub">${resumen.pctLlevo}% cumplido (Base: ${resumen.baseCorte} + Archivo: ${resumen.cargadosApp})</div>
       </div>
-      <div class="meta-kpi red">
+      <div class="meta-kpi k3">
         <div class="meta-kpi-label">Casos que Faltan</div>
         <div class="meta-kpi-value">${resumen.faltan}</div>
         <div class="meta-kpi-sub">${resumen.pctFalta}% pendiente para el 100%</div>
       </div>
-      <div class="meta-kpi amber">
+      <div class="meta-kpi k4">
         <div class="meta-kpi-label">Diferencia vs. Meta Corte</div>
         <div class="meta-kpi-value">${Math.max(0, resumen.metaCorte - resumen.actual)}</div>
         <div class="meta-kpi-sub">${resumen.actual >= resumen.metaCorte ? 'Meta de corte superada' : 'Faltan para meta de corte'}</div>
@@ -1420,48 +1548,45 @@
 
     const tbody = document.getElementById('tbody-metas-phd');
     if (!detalle.length) {
-      tbody.innerHTML = '<tr><td colspan="11" style="padding:24px; text-align:center; color:#64748b;">No hay IPS de metas que coincidan con los filtros seleccionados.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="11" style="padding:24px; text-align:center; color:var(--text-muted);">No hay IPS de metas que coincidan con los filtros seleccionados.</td></tr>';
       return;
     }
 
-    const filasHtml = detalle.map(item => {
-      const colorBarra = item.pctLlevo >= 100 ? '#16a34a' : item.pctLlevo >= 60 ? '#eab308' : '#0072ce';
-      return `
-        <tr>
-          <td class="col-city">${item.ciudad}</td>
-          <td class="col-ips">${item.ips}</td>
-          <td><strong>${item.meta100}</strong></td>
-          <td>${item.metaCorte}</td>
-          <td>${item.baseCorte}</td>
-          <td class="${item.cargadosApp > 0 ? 'pos-val' : 'zero-val'}">${item.cargadosApp}</td>
-          <td style="font-weight:800; color:#15803d;">${item.actual}</td>
-          <td style="font-weight:800; color:#b91c1c;">${item.faltan}</td>
-          <td style="font-weight:700; color:#0369a1;">${item.pctLlevo}%</td>
-          <td style="font-weight:700; color:#64748b;">${item.pctFalta}%</td>
-          <td>
-            <div class="progress-wrap">
-              <div class="progress-fill" style="width:${item.pctLlevo}%; background:${colorBarra};"></div>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join('');
+    const filasHtml = detalle.map(item => `
+      <tr>
+        <td class="col-city">${item.ciudad}</td>
+        <td class="col-ips">${item.ips}</td>
+        <td><strong>${item.meta100}</strong></td>
+        <td>${item.metaCorte}</td>
+        <td>${item.baseCorte}</td>
+        <td class="${item.cargadosApp > 0 ? 'pos-val' : 'zero-val'}">${item.cargadosApp}</td>
+        <td style="font-weight:800; color:var(--blue-700);">${item.actual}</td>
+        <td style="font-weight:800; color:var(--blue-900);">${item.faltan}</td>
+        <td style="font-weight:800; color:var(--blue-600);">${item.pctLlevo}%</td>
+        <td style="font-weight:700; color:var(--text-muted);">${item.pctFalta}%</td>
+        <td>
+          <div class="progress-wrap">
+            <div class="progress-fill" style="width:${item.pctLlevo}%;"></div>
+          </div>
+        </td>
+      </tr>
+    `).join('');
 
     const totalRowHtml = `
       <tr class="total-footer">
-        <td class="col-city">TOTAL</td>
-        <td class="col-ips" style="background:#e2e8f0;">REGIONAL BUCARAMANGA</td>
+        <td class="col-city" style="color:#bae6fd;">TOTAL</td>
+        <td class="col-ips" style="background:var(--blue-900); color:#fff;">REGIONAL BUCARAMANGA</td>
         <td>${resumen.meta100}</td>
         <td>${resumen.metaCorte}</td>
         <td>${resumen.baseCorte}</td>
         <td>${resumen.cargadosApp}</td>
-        <td style="color:#15803d;">${resumen.actual}</td>
-        <td style="color:#b91c1c;">${resumen.faltan}</td>
+        <td>${resumen.actual}</td>
+        <td>${resumen.faltan}</td>
         <td>${resumen.pctLlevo}%</td>
         <td>${resumen.pctFalta}%</td>
         <td>
-          <div class="progress-wrap">
-            <div class="progress-fill" style="width:${resumen.pctLlevo}%; background:${resumen.pctLlevo >= 100 ? '#16a34a' : '#0072ce'};"></div>
+          <div class="progress-wrap" style="background:rgba(255,255,255,0.22); border-color:var(--blue-300);">
+            <div class="progress-fill" style="width:${resumen.pctLlevo}%; background:linear-gradient(90deg, var(--blue-300), #fff);"></div>
           </div>
         </td>
       </tr>
