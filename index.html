@@ -260,6 +260,76 @@
     .origen-card-val { font-size: 24px; font-weight: 800; color: var(--navy-dark); margin: 4px 0 2px; }
     .origen-card-sub { font-size: 11.5px; color: var(--sanitas-teal); font-weight: 700; }
 
+    /* PANEL DE METAS PHD BUCARAMANGA */
+    .metas-panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .metas-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .metas-header h3 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--navy-dark);
+    }
+    .metas-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #0369a1;
+      cursor: pointer;
+    }
+    .metas-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .meta-kpi {
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid var(--sanitas-blue);
+    }
+    .meta-kpi.green { background: #f0fdf4; border-left-color: #16a34a; }
+    .meta-kpi.red { background: #fef2f2; border-left-color: #dc2626; }
+    .meta-kpi.amber { background: #fffbeb; border-left-color: #d97706; }
+    .meta-kpi-label { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
+    .meta-kpi-value { font-size: 24px; font-weight: 800; color: var(--navy-dark); margin-top: 4px; }
+    .meta-kpi.green .meta-kpi-value { color: #15803d; }
+    .meta-kpi.red .meta-kpi-value { color: #b91c1c; }
+    .meta-kpi-sub { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+
+    .progress-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 11px;
+      overflow: hidden;
+      min-width: 110px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
     /* TABLA MATRIZ DIARIA ESTILO REPORTE */
     .matrix-card {
       background: #fff;
@@ -373,7 +443,7 @@
     <div class="brand-icon">PHD</div>
     <div>
       <h1>Seguimiento Diario PHD — Mes en Curso</h1>
-      <p>Acumulado Diario por IPS de Origen, Ciudad y Origen de la Hospitalización · Sin Variabilidad</p>
+      <p>Acumulado Diario por IPS de Origen, Ciudad, Origen de la Hospitalización y Metas Regional Bucaramanga</p>
     </div>
   </div>
   <div class="header-actions">
@@ -388,6 +458,7 @@
   <button class="tab-btn active" onclick="cambiarTab('panel-matriz', this)">1. Matriz Diaria por IPS de Origen</button>
   <button class="tab-btn" onclick="cambiarTab('panel-origen', this)">2. Origen de la Hospitalización</button>
   <button class="tab-btn" onclick="cambiarTab('panel-pacientes', this)">3. Listado de Pacientes Cargados (<span id="count-pac">0</span>)</button>
+  <button class="tab-btn" onclick="cambiarTab('panel-metas', this)">4. Metas Regional Bucaramanga (<span id="pct-meta-tab">0%</span>)</button>
 </nav>
 
 <div class="container">
@@ -396,7 +467,7 @@
   <div class="upload-card">
     <div class="upload-controls">
       <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-        <span class="month-badge" id="lbl-mes-curso">MES EN CURSO: NOVIEMBRE 2026</span>
+        <span class="month-badge" id="lbl-mes-curso">MES EN CURSO: DICIEMBRE 2026</span>
         <span style="font-size:12.5px; color:var(--text-muted);">
           Solo admite archivos correspondientes al mes vigente. Cada archivo suma su columna diaria al acumulado.
         </span>
@@ -410,7 +481,7 @@
 
     <div class="drop-area" id="drop-zone" onclick="document.getElementById('file-phd-diario').click()">
       <h3>Subir Archivo Diario PHD (Excel .xlsx, .xls o .csv)</h3>
-      <p>Selecciona el archivo de hoy (o arrástralo aquí). Se extraerá el conteo por <strong>IPS de Origen</strong>, <strong>Ciudad / Sede</strong> y <strong>Origen de la Hospitalización</strong>.<br>
+      <p>Selecciona el archivo de hoy (o arrástralo aquí). Se extraerá el conteo por <strong>IPS de Origen</strong>, <strong>Ciudad / Sede</strong>, <strong>IPS Domiciliaria</strong> y <strong>Origen de la Hospitalización</strong>.<br>
       <small>Reconoce automáticamente: <code>IPS DE ORIGEN</code>, <code>CIUDAD</code>, <code>REGIONAL</code>, <code>ORIGEN DE LA HOSPITALIZACION</code>, <code>FORMA DE CAPTACION</code>, <code>IPS DOMICILIARIA</code> y <code>SITUACION</code>.</small></p>
       <button type="button" class="btn-blue">Seleccionar Archivo Excel del Día</button>
       <input type="file" id="file-phd-diario" accept=".xlsx,.xls,.csv" multiple style="display:none" onchange="procesarArchivosDiarios(this.files)">
@@ -565,11 +636,71 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- PESTAÑA 4: METAS REGIONAL BUCARAMANGA PHD 2026                        -->
+  <!-- ===================================================================== -->
+  <div id="panel-metas" class="tab-panel">
+    <div class="metas-panel">
+      <div class="metas-header">
+        <div>
+          <h3>🎯 Cumplimiento de Metas PHD 2026 — Regional Bucaramanga</h3>
+          <p style="margin:3px 0 0; font-size:12.5px; color:var(--text-muted);">
+            Compara automáticamente los pacientes ingresados (cruzados por <strong>IPS Domiciliaria</strong>) frente a la meta 100% y la meta de corte al 27 de diciembre de 2026.
+          </p>
+        </div>
+        <label class="metas-toggle">
+          <input type="checkbox" id="chk-sumar-corte" checked onchange="renderMetasPHD()">
+          Sumar a los 239 reportados al corte del 27 dic
+        </label>
+      </div>
+
+      <div class="metas-cards-grid" id="metas-kpis-regional"></div>
+
+      <div class="matrix-card" style="margin-bottom:0;">
+        <div class="matrix-scroll">
+          <table class="daily-matrix" id="tabla-metas-phd">
+            <thead>
+              <tr>
+                <th class="col-city">Ciudad</th>
+                <th class="col-left">IPS Domiciliaria</th>
+                <th>Meta 2026 (100%)</th>
+                <th>Meta Corte 27 Dic</th>
+                <th>Base Corte</th>
+                <th>Cargados App</th>
+                <th>Total Llevo</th>
+                <th>Faltan (Meta 100%)</th>
+                <th>% Llevo</th>
+                <th>% Falta</th>
+                <th style="min-width:140px;">Progreso</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-metas-phd"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
   const MESES_ES = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
   const STORAGE_KEY = 'phd_seguimiento_diario_mes_v2';
+
+  // Catálogo oficial de Metas PHD 2026 - Regional Bucaramanga
+  const METAS_PHD_BUCARAMANGA = [
+    { ciudad: 'BUCARAMANGA',     ips: 'CENTRO MEDICO COLSANITAS EN CASA BOLARQUI', meta100: 134, metaCorte: 117, reportadosCorte: 53 },
+    { ciudad: 'AGUACHICA',       ips: 'HEALTH & LIFE IPS AGUACHICA',               meta100: 51,  metaCorte: 44,  reportadosCorte: 6  },
+    { ciudad: 'BARRANCABERMEJA', ips: 'HEALTH & LIFE IPS BARRANCABERMEJA',         meta100: 44,  metaCorte: 38,  reportadosCorte: 3  },
+    { ciudad: 'BUCARAMANGA',     ips: 'HEALTH & LIFE IPS BUCARAMANGA',             meta100: 134, metaCorte: 117, reportadosCorte: 75 },
+    { ciudad: 'OCAÑA',           ips: 'HEALTH & LIFE IPS OCAÑA',                   meta100: 57,  metaCorte: 50,  reportadosCorte: 20 },
+    { ciudad: 'PAMPLONA',        ips: 'HEALTH & LIFE IPS PAMPLONA',                meta100: 13,  metaCorte: 11,  reportadosCorte: 0  },
+    { ciudad: 'SAN GIL',         ips: 'HEALTH & LIFE IPS SAN GIL',                 meta100: 20,  metaCorte: 17,  reportadosCorte: 3  },
+    { ciudad: 'CUCUTA',          ips: 'IPS CLINICAL HOUSE SAS',                    meta100: 128, metaCorte: 111, reportadosCorte: 73 },
+    { ciudad: 'ARAUCA',          ips: 'UNICO SAS',                                 meta100: 32,  metaCorte: 28,  reportadosCorte: 6  }
+  ];
+  const TOTAL_META_BUCARAMANGA = 613;
+  const TOTAL_META_CORTE_BUCARAMANGA = 534;
 
   let estadoMes = {
     mesClave: '',
@@ -624,6 +755,15 @@
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]/g, "");
+  }
+
+  function normalizarTexto(texto) {
+    return String(texto || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase()
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
   function getCol(row, keywords) {
@@ -829,6 +969,7 @@
     renderMatrizDiaria();
     renderPestanaOrigen();
     renderTablaPacientes();
+    renderMetasPHD();
   }
 
   function renderChipsDias() {
@@ -1132,6 +1273,161 @@
     `).join('');
   }
 
+  // =========================================================================
+  // CÁLCULO Y RENDERIZADO DE METAS PHD 2026 - REGIONAL BUCARAMANGA
+  // =========================================================================
+  function calcularAvanceMetasPHD() {
+    const usarBaseCorte = document.getElementById('chk-sumar-corte')?.checked ?? true;
+    const ciuFiltro = document.getElementById('f-ciudad').value;
+    const q = document.getElementById('f-buscar').value.toLowerCase().trim();
+    const todos = obtenerTodosRegistrosMes();
+
+    const conteoPorIPS = {};
+    todos.forEach(p => {
+      const regNorm = normalizarTexto(p.regional);
+      if (regNorm && regNorm !== 'BUCARAMANGA') return;
+      const ipsNorm = normalizarTexto(p.ipsDom);
+      if (!ipsNorm || ipsNorm === '-') return;
+      conteoPorIPS[ipsNorm] = (conteoPorIPS[ipsNorm] || 0) + 1;
+    });
+
+    let totalBaseCorte = 0;
+    let totalCargadosApp = 0;
+    let totalActual = 0;
+    let totalMeta100Filtrada = 0;
+    let totalMetaCorteFiltrada = 0;
+
+    const detalle = METAS_PHD_BUCARAMANGA
+      .filter(m => {
+        if (ciuFiltro && normalizarTexto(m.ciudad) !== normalizarTexto(ciuFiltro)) return false;
+        if (q && !`${m.ciudad} ${m.ips}`.toLowerCase().includes(q)) return false;
+        return true;
+      })
+      .map(m => {
+        const ipsKey = normalizarTexto(m.ips);
+        const cargadosApp = conteoPorIPS[ipsKey] || 0;
+        const baseCorte = usarBaseCorte ? m.reportadosCorte : 0;
+        const actual = baseCorte + cargadosApp;
+        const faltan = Math.max(0, m.meta100 - actual);
+        const pctLlevo = m.meta100 > 0 ? Math.min(100, (actual / m.meta100) * 100) : 0;
+        const pctFalta = Math.max(0, 100 - pctLlevo);
+
+        totalMeta100Filtrada += m.meta100;
+        totalMetaCorteFiltrada += m.metaCorte;
+        totalBaseCorte += baseCorte;
+        totalCargadosApp += cargadosApp;
+        totalActual += actual;
+
+        return {
+          ...m,
+          baseCorte,
+          cargadosApp,
+          actual,
+          faltan,
+          pctLlevo: Number(pctLlevo.toFixed(1)),
+          pctFalta: Number(pctFalta.toFixed(1))
+        };
+      });
+
+    const totalFaltan = Math.max(0, totalMeta100Filtrada - totalActual);
+    const totalPctLlevo = totalMeta100Filtrada > 0 ? Math.min(100, (totalActual / totalMeta100Filtrada) * 100) : 0;
+    const totalPctFalta = Math.max(0, 100 - totalPctLlevo);
+
+    return {
+      resumen: {
+        meta100: totalMeta100Filtrada,
+        metaCorte: totalMetaCorteFiltrada,
+        baseCorte: totalBaseCorte,
+        cargadosApp: totalCargadosApp,
+        actual: totalActual,
+        faltan: totalFaltan,
+        pctLlevo: Number(totalPctLlevo.toFixed(1)),
+        pctFalta: Number(totalPctFalta.toFixed(1))
+      },
+      detalle
+    };
+  }
+
+  function renderMetasPHD() {
+    const { resumen, detalle } = calcularAvanceMetasPHD();
+
+    document.getElementById('pct-meta-tab').innerText = `${resumen.pctLlevo}%`;
+
+    document.getElementById('metas-kpis-regional').innerHTML = `
+      <div class="meta-kpi">
+        <div class="meta-kpi-label">Meta Regional (100%)</div>
+        <div class="meta-kpi-value">${resumen.meta100}</div>
+        <div class="meta-kpi-sub">Meta corte 27 dic: ${resumen.metaCorte}</div>
+      </div>
+      <div class="meta-kpi green">
+        <div class="meta-kpi-label">Casos que Llevo</div>
+        <div class="meta-kpi-value">${resumen.actual}</div>
+        <div class="meta-kpi-sub">${resumen.pctLlevo}% cumplido (Base: ${resumen.baseCorte} + App: ${resumen.cargadosApp})</div>
+      </div>
+      <div class="meta-kpi red">
+        <div class="meta-kpi-label">Casos que Faltan</div>
+        <div class="meta-kpi-value">${resumen.faltan}</div>
+        <div class="meta-kpi-sub">${resumen.pctFalta}% pendiente para el 100%</div>
+      </div>
+      <div class="meta-kpi amber">
+        <div class="meta-kpi-label">Diferencia vs. Meta Corte</div>
+        <div class="meta-kpi-value">${Math.max(0, resumen.metaCorte - resumen.actual)}</div>
+        <div class="meta-kpi-sub">${resumen.actual >= resumen.metaCorte ? 'Meta de corte superada' : 'Faltan para meta de corte'}</div>
+      </div>
+    `;
+
+    const tbody = document.getElementById('tbody-metas-phd');
+    if (!detalle.length) {
+      tbody.innerHTML = '<tr><td colspan="11" style="padding:24px; text-align:center; color:#64748b;">No hay IPS de metas que coincidan con los filtros seleccionados.</td></tr>';
+      return;
+    }
+
+    const filasHtml = detalle.map(item => {
+      const colorBarra = item.pctLlevo >= 100 ? '#16a34a' : item.pctLlevo >= 60 ? '#eab308' : '#0072ce';
+      return `
+        <tr>
+          <td class="col-city">${item.ciudad}</td>
+          <td class="col-ips">${item.ips}</td>
+          <td><strong>${item.meta100}</strong></td>
+          <td>${item.metaCorte}</td>
+          <td>${item.baseCorte}</td>
+          <td class="${item.cargadosApp > 0 ? 'pos-val' : 'zero-val'}">${item.cargadosApp}</td>
+          <td style="font-weight:800; color:#15803d;">${item.actual}</td>
+          <td style="font-weight:800; color:#b91c1c;">${item.faltan}</td>
+          <td style="font-weight:700; color:#0369a1;">${item.pctLlevo}%</td>
+          <td style="font-weight:700; color:#64748b;">${item.pctFalta}%</td>
+          <td>
+            <div class="progress-wrap">
+              <div class="progress-fill" style="width:${item.pctLlevo}%; background:${colorBarra};"></div>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    const totalRowHtml = `
+      <tr class="total-footer">
+        <td class="col-city">TOTAL</td>
+        <td class="col-ips" style="background:#e2e8f0;">REGIONAL BUCARAMANGA</td>
+        <td>${resumen.meta100}</td>
+        <td>${resumen.metaCorte}</td>
+        <td>${resumen.baseCorte}</td>
+        <td>${resumen.cargadosApp}</td>
+        <td style="color:#15803d;">${resumen.actual}</td>
+        <td style="color:#b91c1c;">${resumen.faltan}</td>
+        <td>${resumen.pctLlevo}%</td>
+        <td>${resumen.pctFalta}%</td>
+        <td>
+          <div class="progress-wrap">
+            <div class="progress-fill" style="width:${resumen.pctLlevo}%; background:${resumen.pctLlevo >= 100 ? '#16a34a' : '#0072ce'};"></div>
+          </div>
+        </td>
+      </tr>
+    `;
+
+    tbody.innerHTML = filasHtml + totalRowHtml;
+  }
+
   function exportarMatrizExcel() {
     const fechas = Object.keys(estadoMes.dias).sort();
     if (!fechas.length) {
@@ -1183,9 +1479,36 @@
       return rowObj;
     });
 
+    const { resumen, detalle } = calcularAvanceMetasPHD();
+    const dataMetas = detalle.map(m => ({
+      'Ciudad': m.ciudad,
+      'IPS Domiciliaria': m.ips,
+      'Meta 2026 (100%)': m.meta100,
+      'Meta Corte 27 Dic': m.metaCorte,
+      'Base Corte': m.baseCorte,
+      'Cargados App': m.cargadosApp,
+      'Total Llevo': m.actual,
+      'Faltan': m.faltan,
+      '% Llevo': `${m.pctLlevo}%`,
+      '% Falta': `${m.pctFalta}%`
+    }));
+    dataMetas.push({
+      'Ciudad': 'TOTAL',
+      'IPS Domiciliaria': 'REGIONAL BUCARAMANGA',
+      'Meta 2026 (100%)': resumen.meta100,
+      'Meta Corte 27 Dic': resumen.metaCorte,
+      'Base Corte': resumen.baseCorte,
+      'Cargados App': resumen.cargadosApp,
+      'Total Llevo': resumen.actual,
+      'Faltan': resumen.faltan,
+      '% Llevo': `${resumen.pctLlevo}%`,
+      '% Falta': `${resumen.pctFalta}%`
+    });
+
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dataIps), '1_IPS_de_Origen');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dataOrigen), '2_Origen_Hospitalizacion');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dataMetas), '3_Metas_Bucaramanga');
     XLSX.writeFile(wb, `Seguimiento_Diario_PHD_${estadoMes.mesClave}.xlsx`);
   }
 
@@ -1196,6 +1519,12 @@
     const d3 = `${info.mesClave}-03`;
 
     const origenesDemo = ['HOSPITALIZACION', 'URGENCIAS', 'AMBULATORIO', 'CIRUGIA'];
+    const ipsDomDemo = [
+      'CENTRO MEDICO COLSANITAS EN CASA BOLARQUI',
+      'HEALTH & LIFE IPS BUCARAMANGA',
+      'IPS CLINICAL HOUSE SAS',
+      'HEALTH & LIFE IPS OCAÑA'
+    ];
 
     const crearLote = (fecha, pares) => {
       const arr = [];
@@ -1207,7 +1536,7 @@
             ciudad: ciu,
             origenHosp: origenesDemo[(i + ips.length) % origenesDemo.length],
             ipsOrigen: ips,
-            ipsDom: 'SALUD DOMICILIARIA INTEGRAL',
+            ipsDom: ipsDomDemo[(i + ciu.length) % ipsDomDemo.length],
             idPac: `CC-${Math.floor(10000000 + Math.random() * 89999999)}`,
             nombreCompleto: `PACIENTE PHD ${i}`,
             dx: 'J189 NEUMONIA BACTERIANA',
